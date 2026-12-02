@@ -1,0 +1,44 @@
+# SafeNest
+
+Phát hiện người cao tuổi nằm bất động bất thường bằng Wi-Fi CSI (ESP32), không camera, không thiết bị đeo. Dự án dự thi P-Innovation 2027 (PTIT).
+
+## Cấu trúc
+| Thư mục | Nội dung |
+|---|---|
+| `firmware/` | Hướng dẫn flash ESP32 thu CSI (dùng ví dụ esp-csi của Espressif) |
+| `tools/` | `csi_logger.py`: ghi CSI từ cổng serial ra file, kèm nhãn và mốc thời gian |
+| `ml/` | `baseline.py`: đặc trưng biến thiên biên độ CSI, đánh giá chia theo ngày |
+| `hub/` | `state_machine.py`: máy trạng thái "có người → nằm yên → cảnh báo nấc thang" |
+| `server/`, `app/` | Máy chủ cảnh báo và giao diện (làm từ tuần 5) |
+| `data/` | `sessions.csv` (nhật ký phiên thu). `raw/`, `processed/` **không đưa lên git** |
+| `nhat-ky/`, `quyet-dinh.md` | Nhật ký làm việc và nhật ký quyết định |
+| `bao-cao/`, `minh-chung/` | Báo cáo và ảnh/video minh chứng |
+| `tests/` | Kiểm thử không cần phần cứng |
+| `docs/` | Kế hoạch, pitch, slide sơ tuyển, bảng số liệu đã kiểm chứng |
+
+## Cài đặt
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Quy trình thu một phiên
+1. Flash ESP32 theo `firmware/README.md`, cắm vào laptop, xem cổng (ví dụ `COM5`).
+2. Chạy, mỗi phiên **một trạng thái**:
+   ```
+   python tools/csi_logger.py --port COM5 --label nam_yen --area phong_ngu --minutes 10 --who T
+   ```
+   Nhãn hợp lệ: `phong_trong`, `di_lai`, `ngoi_yen`, `dung_yen`, `nam_yen`, `nhieu`.
+3. Script tự ghi file vào `data/raw/` và thêm một dòng vào `data/sessions.csv`. Điền thêm cột `ghi_chu` nếu có điều bất thường.
+4. Phân tích: `python ml/baseline.py` (đánh giá chia train/test theo **ngày**, không chia ngẫu nhiên).
+
+## Nguyên tắc
+- Đo trước, xây sau. Chưa có số đo thì không nói độ chính xác.
+- CSI thô chỉ nằm trên máy của đội, không đẩy lên GitHub.
+- Mỗi quyết định thiết kế ghi vào `quyet-dinh.md`.
+
+## Kiểm thử
+```
+python -m unittest discover -s tests
+```
