@@ -1,0 +1,56 @@
+flowchart TB
+    subgraph capture["① Capture · built now"]
+        direction LR
+        router["📶 Home Wi-Fi router<br/><small>fixed model & channel</small>"]
+        node["📡 ESP32-S3 receiver<br/><small>esp-csi csi_recv_router</small>"]
+        logger["📝 CSI logger<br/><small>tools/csi_logger.py</small>"]
+        raw[("🗂️ Raw CSI files<br/><small>data/raw/*.csv</small>")]
+        sessions[("📋 Session log<br/><small>data/sessions.csv</small>")]
+        router -- "Wi-Fi packets" --> node
+        node -- "CSI_DATA over serial" --> logger
+        logger -- "labelled lines" --> raw
+        logger -- "append session" --> sessions
+    end
+
+    subgraph analysis["② Analysis · built now"]
+        direction LR
+        parser["🔍 CSI parser<br/><small>ml/csi_parse.py</small>"]
+        baseline["📊 Baseline evaluation<br/><small>ml/baseline.py</small>"]
+        parser -- "amplitudes" --> baseline
+    end
+
+    subgraph alerting["③ Alerting"]
+        direction LR
+        resident(["🧓 Person at home<br/><small>switches the bell off</small>"])
+        hub{{"🧠 Hub stillness monitor<br/><small>hub/state_machine.py</small><br/><small>still ≥ 10 min → L1</small>"}}
+        bell["🔔 Home bell · planned<br/><small>level 1</small>"]
+        family["📱 Family alert app · planned<br/><small>level 2</small>"]
+        resident -- "acknowledge" --> hub
+        hub -- "alert_l1" --> bell
+        hub -- "alert_l2 after 60 s" --> family
+    end
+
+    capture -- "raw CSI files are read" --> analysis
+    analysis -. "empty / moving / still<br/>(not wired yet)" .-> alerting
+
+    classDef external fill:#F2EADC,stroke:#8A6A4A,stroke-width:2px,color:#3B2F22;
+    classDef device   fill:#13735F,stroke:#0B4A3D,stroke-width:2px,color:#FFFFFF;
+    classDef process  fill:#2FA487,stroke:#13735F,stroke-width:2px,color:#FFFFFF;
+    classDef store    fill:#DCEBEA,stroke:#13735F,stroke-width:2px,color:#0B4A3D;
+    classDef brain    fill:#1E3A5F,stroke:#5CF2B8,stroke-width:3px,color:#FFFFFF;
+    classDef alert    fill:#E8492F,stroke:#A92E1A,stroke-width:2px,color:#FFFFFF,stroke-dasharray:6 4;
+    class router,resident external;
+    class node device;
+    class logger,parser,baseline process;
+    class raw,sessions store;
+    class hub brain;
+    class bell,family alert;
+    style capture  fill:#EEF7F3,stroke:#2FA487,stroke-width:2px,color:#13735F;
+    style analysis fill:#EEF7F3,stroke:#2FA487,stroke-width:2px,color:#13735F;
+    style alerting fill:#FDECE8,stroke:#E8492F,stroke-width:2px,color:#A92E1A;
+    linkStyle 0,1 stroke:#13735F,stroke-width:3px;
+    linkStyle 2,3,4 stroke:#2FA487,stroke-width:2px;
+    linkStyle 5 stroke:#8A6A4A,stroke-width:2px;
+    linkStyle 6,7 stroke:#E8492F,stroke-width:3px;
+    linkStyle 8 stroke:#13735F,stroke-width:3px;
+    linkStyle 9 stroke:#F2A65A,stroke-width:2.5px;
