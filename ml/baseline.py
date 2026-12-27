@@ -1,15 +1,17 @@
-"""Baseline: độ biến thiên biên độ CSI theo cửa sổ thời gian.
+"""Baseline: đặc trưng biên độ CSI theo cửa sổ thời gian.
 
 Câu hỏi của Mốc A: CSI có phân biệt được "nằm yên" với "phòng trống" không?
 
 Cách làm:
 - Cắt mỗi phiên thành cửa sổ W giây.
-- Đặc trưng = trung bình qua các sóng mang con của (độ lệch chuẩn theo thời gian
+- --feature motion: trung bình qua các sóng mang con của (độ lệch chuẩn theo thời gian
   / trung bình theo thời gian) của biên độ.
+- --feature breath: độ nổi của nhịp thở (xem breathing.py), cần cửa sổ >= 20 giây.
 - Chọn ngưỡng trên các ngày train, thử trên ngày còn lại (bỏ-một-ngày).
   Không chia ngẫu nhiên: cửa sổ cùng một phiên rất giống nhau.
 
-Chạy:  python ml/baseline.py --a phong_trong --b nam_yen --window 2
+Chạy:  python ml/baseline.py --a phong_trong --b nam_yen --feature motion
+       python ml/baseline.py --a phong_trong --b nam_yen --feature breath
 """
 import argparse
 import datetime as dt
@@ -21,22 +23,34 @@ import numpy as np
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # cửa sổ lệnh Windows
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from breathing import MIN_SPAN_S, breath_score  # noqa: E402
 from csi_parse import load_session, raw_files  # noqa: E402
 
 
-def window_features(times, amps, window_s):
+def motion_feature(times, block):
+    if len(block) < 10:
+        return None
+    return float(np.mean(block.std(axis=0) / np.maximum(block.mean(axis=0), 1e-6)))
+
+
+def breath_feature(times, block):
+    result = breath_score(times, block)
+    return None if result is None else result[0]
+
+
+FEATURES = {"motion": (motion_feature, 2.0), "breath": (breath_feature, 30.0)}  # hàm, cửa sổ mặc định
+
+
+def window_features(times, amps, window_s, feature=motion_feature):
     feats = []
     if len(times) == 0:
         return feats
     t0 = times[0]
     idx = ((times - t0) // window_s).astype(int)
     for k in np.unique(idx):
-        block = amps[idx == k]
-        if len(block) < 10:
-            continue
-        mean = block.mean(axis=0)
-        std = block.std(axis=0)
-        feats.append(float(np.mean(std / np.maximum(mean, 1e-6))))
+        value = feature(times[idx == k], amps[idx == k])
+        if value is not None:
+            feats.append(value)
     return feats
 
 
@@ -58,9 +72,14 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--a", default="phong_trong")
     p.add_argument("--b", default="nam_yen")
-    p.add_argument("--window", type=float, default=2.0)
+    p.add_argument("--feature", choices=sorted(FEATURES), default="motion")
+    p.add_argument("--window", type=float, default=None, help="Giây, mặc định 2 (motion) hoặc 30 (breath)")
     p.add_argument("--raw", default=None, help="Thư mục dữ liệu, mặc định data/raw")
     args = p.parse_args(argv)
+    feature, default_window = FEATURES[args.feature]
+    window = args.window or default_window
+    if args.feature == "breath" and window < MIN_SPAN_S:
+        p.error(f"--feature breath cần --window từ {MIN_SPAN_S:g} giây trở lên")
 
     data = {}  # ngày -> {nhãn: [đặc trưng]}
     for f in raw_files(args.raw):
@@ -68,10 +87,10 @@ def main(argv=None):
         if label not in (args.a, args.b) or len(times) == 0:
             continue
         day = dt.datetime.fromtimestamp(times[0]).strftime("%Y-%m-%d")
-        data.setdefault(day, {}).setdefault(label, []).extend(window_features(times, amps, args.window))
+        data.setdefault(day, {}).setdefault(label, []).extend(window_features(times, amps, window, feature))
 
     days = sorted(d for d in data if data[d].get(args.a) and data[d].get(args.b))
-    print(f"So sánh '{args.a}' với '{args.b}', cửa sổ {args.window} s")
+    print(f"So sánh '{args.a}' với '{args.b}', đặc trưng {args.feature}, cửa sổ {window:g} s")
     for d in sorted(data):
         print(f"  {d}: " + ", ".join(f"{k}={len(v)} cửa sổ" for k, v in data[d].items()))
     if len(days) < 2:

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeNest demo</title>
+<style>
+  :root { --ink:#16302b; --muted:#55706a; --line:#d3dedb; --bg:#f3f7f6; --card:#fff;
+          --ok:#0f766e; --wait:#9a5b00; --alarm:#b42318; --state:var(--ok); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 "Segoe UI",system-ui,sans-serif; }
+  #banner { background:#ffe8a3; color:#5c3b00; padding:8px 24px; font-weight:600; }
+  #banner[hidden], [hidden] { display:none !important; }
+  main { max-width:1120px; margin:0 auto; padding:20px 24px 32px; display:grid; gap:16px; }
+  header { display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:24px; } h2 { margin:0 0 8px; font-size:16px; }
+  .meta { color:var(--muted); font-variant-numeric:tabular-nums; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 20px; }
+  #status { border:2px solid var(--state); display:flex; justify-content:space-between; gap:20px; align-items:center; flex-wrap:wrap; min-height:108px; position:sticky; top:8px; z-index:1; }
+  #status.alarm { background:var(--alarm); color:#fff; border-color:var(--alarm); }
+  #title { font-size:34px; font-weight:700; line-height:1.2; color:var(--state); }
+  .alarm #title { color:#fff; }
+  #detail { margin-top:4px; font-size:18px; }
+  #count { font-size:60px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+  canvas { width:100%; height:190px; display:block; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; font-weight:600; padding:9px 16px; border-radius:8px; border:1px solid #9fb4ae; background:#fff; color:var(--ink); cursor:pointer; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  button:hover { background:#eaf2f0; } button:focus-visible { outline:3px solid #5bb5aa; outline-offset:2px; }
+  button[aria-pressed=true] { background:var(--ink); color:#fff; }
+  #ackRow button { font-size:18px; padding:13px 22px; border-color:#fff; }
+  .bottom { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  #log { list-style:none; margin:0; padding:0; height:170px; overflow:auto; }
+  #log li { padding:5px 0; border-bottom:1px solid #edf2f1; } #log .a { color:var(--alarm); font-weight:600; }
+  #log time { color:var(--muted); margin-right:10px; font-variant-numeric:tabular-nums; }
+  .note { color:var(--muted); font-size:14px; margin:12px 0 0; }
+  @media (max-width:760px) { .bottom { grid-template-columns:1fr; } #title { font-size:26px; } }
+</style>
+</head>
+<body>
+<div id="banner" hidden></div>
+<main>
+  <header><h1>SafeNest <span id="area" class="meta"></span></h1><div class="meta" id="meta"></div></header>
+
+  <section id="status">
+    <div><div id="title" role="status">Đang kết nối</div><div id="detail"></div></div>
+    <div id="count"></div>
+    <div class="row" id="ackRow" hidden>
+      <button data-cmd="ack">Đã kiểm tra</button><button data-cmd="false_alarm">Báo nhầm</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mức cử động đo từ sóng Wi-Fi, 60 giây gần nhất</h2>
+    <canvas id="chart" role="img" aria-label="Biểu đồ mức cử động theo thời gian và ngưỡng"></canvas>
+    <p class="note" id="breath"></p>
+  </section>
+
+  <div class="bottom">
+    <section>
+      <h2>Điều khiển</h2>
+      <div class="row"><button data-cmd="calibrate">Hiệu chuẩn phòng trống</button><button data-cmd="room_empty">Phòng đã trống</button></div>
+      <div class="row" style="margin-top:12px"><span>Ngưỡng</span><button id="down" aria-label="Giảm ngưỡng">−</button><strong id="scale"></strong><button id="up" aria-label="Tăng ngưỡng">+</button></div>
+      <div class="row" style="margin-top:12px"><span>Luật</span>
+        <button data-zone="nha_ve_sinh">Nhà vệ sinh</button><button data-zone="phong_ngu">Phòng ngủ</button></div>
+      <div class="row" style="margin-top:12px"><span>Giờ</span>
+        <button data-time="dong_ho">Theo đồng hồ</button><button data-time="ngay">Giả lập ngày</button><button data-time="dem">Giả lập đêm</button></div>
+      <div id="sim" hidden style="margin-top:14px"><h2>Tình huống mô phỏng</h2><div class="row">
+        <button data-sim="phong_trong">Phòng trống</button><button data-sim="di_lai">Đi lại</button>
+        <button data-sim="nam_yen">Im đột ngột</button><button data-sim="nam_ngu">Nằm xuống từ từ</button><button data-sim="mat_tin_hieu">Mất tín hiệu</button></div></div>
+      <p class="note" id="note"></p>
+    </section>
+    <section><h2>Nhật ký</h2><ul id="log"></ul></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const VIEW = {
+  uncalibrated: ["Chưa hiệu chuẩn", "Để phòng trống rồi bấm Hiệu chuẩn phòng trống", "--wait"],
+  calibrating: ["Đang hiệu chuẩn", "Giữ phòng yên, không ai đi lại", "--wait"],
+  no_signal: ["Mất tín hiệu", "Không đủ dữ liệu CSI, đã dừng đếm giờ", "--wait"],
+  empty: ["Đang chờ cử động", "Chưa có cử động mới trong phòng", "--ok"],
+  moving: ["Có người, đang cử động", "Mọi thứ bình thường", "--ok"],
+  still: ["Không thấy cử động", "Sẽ kêu chuông khi hết giờ", "--wait"],
+  sleep: ["Có vẻ đang ngủ", "", "--ok"],
+  alert_l1: ["Bậc 1: chuông trong nhà", "Có người có thể đang gặp nguy hiểm. Sẽ báo người thân khi hết giờ", "--alarm"],
+  alert_l2: ["Bậc 2: báo người thân", "Không ai phản hồi chuông", "--alarm"],
+};
+const BANNER = { sim: "DỮ LIỆU MÔ PHỎNG: chỉ để thử phần mềm, không phải kết quả đo từ cảm biến",
+                 replay: "PHÁT LẠI BẢN GHI: không phải dữ liệu trực tiếp" };
+const WHY = {
+  judged_sleep: "Ban đêm, nằm xuống từ từ. Vẫn kêu chuông nếu im quá lâu",
+  judged_turn_over: "Chỉ trở mình. Vẫn kêu chuông nếu im quá lâu",
+  judged_sudden: "Im đột ngột, nghi té xỉu. Sẽ kêu chuông khi hết giờ",
+  judged_daytime: "Ban ngày, chưa chắc là ngủ. Sẽ kêu chuông khi hết giờ",
+  judged_unclear: "Không rõ cách nằm xuống. Sẽ kêu chuông khi hết giờ",
+};
+let scale = 1;
+
+async function send(name, value) {
+  try {
+    await fetch("/command", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, value }) });
+  } catch { return; }
+  refresh();
+}
+document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => send(b.dataset.cmd));
+document.querySelectorAll("[data-sim]").forEach(b => b.onclick = () => send("sim", b.dataset.sim));
+document.querySelectorAll("[data-zone]").forEach(b => b.onclick = () => send("zone", b.dataset.zone));
+document.querySelectorAll("[data-time]").forEach(b => b.onclick = () => send("time_mode", b.dataset.time));
+$("down").onclick = () => send("scale", scale - 0.1);
+$("up").onclick = () => send("scale", scale + 0.1);
+
+function draw(hist, threshold) {
+  const c = $("chart"), r = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  c.width = w * r; c.height = h * r;
+  const g = c.getContext("2d"); g.scale(r, r); g.font = "13px Segoe UI, sans-serif";
+  const known = hist.filter(v => v !== null);
+  const top = Math.max(threshold ? threshold * 2.5 : 0, ...known, 0.02) * 1.1;
+  const y = v => h - 22 - (h - 34) * v / top, n = 240, x = i => (n - hist.length + i) * w / (n - 1);
+  g.strokeStyle = "#d3dedb"; g.beginPath(); g.moveTo(0, h - 22); g.lineTo(w, h - 22); g.stroke();
+  g.fillStyle = "#55706a"; g.fillText("60 giây trước", 0, h - 5);
+  g.textAlign = "right"; g.fillText("bây giờ", w, h - 5); g.textAlign = "left";
+  g.strokeStyle = "#0f766e"; g.lineWidth = 2; g.beginPath();
+  let pen = false;
+  hist.forEach((v, i) => { if (v === null) { pen = false; return; } pen ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v)); pen = true; });
+  g.stroke();
+  if (threshold) {
+    g.strokeStyle = g.fillStyle = "#b42318"; g.lineWidth = 1.5; g.setLineDash([6, 5]);
+    g.beginPath(); g.moveTo(0, y(threshold)); g.lineTo(w, y(threshold)); g.stroke(); g.setLineDash([]);
+    g.fillText("Ngưỡng cử động", 4, y(threshold) - 6);
+  }
+}
+
+async function refresh() {
+  let s;
+  try { s = await (await fetch("/state")).json(); }
+  catch {
+    $("title").textContent = "Mất kết nối với chương trình"; $("detail").textContent = "Kiểm tra cửa sổ dòng lệnh";
+    $("count").textContent = ""; $("ackRow").hidden = true; $("status").className = "";
+    $("status").style.setProperty("--state", "var(--alarm)"); return;
+  }
+  const [title, detail, color] = VIEW[s.view], alarm = s.view.startsWith("alert");
+  if ($("title").textContent !== title) $("title").textContent = title;
+  $("detail").textContent = (["still", "sleep"].includes(s.view) && WHY[s.judgement]) || detail;
+  $("status").className = alarm ? "alarm" : ""; $("status").style.setProperty("--state", `var(${color})`);
+  $("count").textContent = s.remaining === null || s.view === "no_signal" ? "" : Math.ceil(s.remaining) + "s";
+  $("ackRow").hidden = !alarm;
+  $("banner").hidden = !BANNER[s.source]; $("banner").textContent = BANNER[s.source] || "";
+  $("area").textContent = s.area + (s.zone !== "phong_ngu" ? "" :
+    (s.night ? " · ban đêm" : " · ban ngày") + (s.time_mode === "dong_ho" ? "" : " (giả lập)"));
+  for (const [key, now] of [["zone", s.zone], ["time", s.time_mode]])
+    document.querySelectorAll(`[data-${key}]`).forEach(b => {
+      b.setAttribute("aria-pressed", b.dataset[key] === now); b.disabled = !s.can_switch; });
+  $("meta").textContent = `${s.source_status} · ${s.rate} gói/giây · RSSI ${s.rssi ?? "–"} dBm · Telegram ${s.telegram ? "bật" : "tắt"}`;
+  $("breath").textContent = "Dao động giống nhịp thở (thử nghiệm, không dùng để cảnh báo): " +
+    (s.breath === null ? "chưa đủ dữ liệu, cần khoảng 20 giây không cử động"
+      : s.breath ? `có, khoảng ${s.breath_rate} lần/phút` : "không thấy. Không có nghĩa là phòng trống");
+  scale = s.scale; $("scale").textContent = Math.round(scale * 100) + "%";
+  $("sim").hidden = s.source !== "sim";
+  document.querySelectorAll("[data-sim]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sim === s.sim_mode));
+  $("note").textContent = `Thời gian rút ngắn để demo: chuông sau ${s.zone === "phong_ngu"
+    ? `${s.unsure_s} giây không cử động (${s.sleep_s} giây nếu giống đi ngủ)` : `${s.still_s} giây không cử động`}, báo người thân sau thêm ${s.ack_s} giây.`;
+  $("log").replaceChildren(...s.log.map(e => {
+    const li = document.createElement("li"), t = document.createElement("time");
+    t.textContent = e.time; li.append(t, e.text); if (e.alert) li.className = "a"; return li;
+  }));
+  draw(s.history, s.threshold);
+}
+(async function loop() { await refresh(); setTimeout(loop, 250); })();
+</script>
+</body>
+</html>

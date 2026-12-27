@@ -7,8 +7,9 @@ Phát hiện người cao tuổi nằm bất động bất thường bằng Wi-F
 |---|---|
 | `firmware/` | Hướng dẫn flash ESP32 thu CSI (dùng ví dụ esp-csi của Espressif) |
 | `tools/` | `csi_logger.py`: ghi CSI từ cổng serial ra file, kèm nhãn và mốc thời gian |
-| `ml/` | `baseline.py`: đặc trưng biến thiên biên độ CSI, đánh giá chia theo ngày |
+| `ml/` | `baseline.py`: đặc trưng cử động hoặc nhịp thở, đánh giá chia theo ngày. `breathing.py`: dò dao động giống nhịp thở |
 | `hub/` | `state_machine.py`: máy trạng thái "có người → nằm yên → cảnh báo nấc thang" |
+| `demo/` | Demo thời gian thực cho phỏng vấn: biểu đồ, chuông, Telegram. Xem `demo/README.md` |
 | `server/`, `app/` | Máy chủ cảnh báo và giao diện (làm từ tuần 5) |
 | `data/` | `sessions.csv` (nhật ký phiên thu). `raw/`, `processed/` **không đưa lên git** |
 | `nhat-ky/`, `quyet-dinh.md` | Nhật ký làm việc và nhật ký quyết định |
@@ -31,7 +32,7 @@ pip install -r requirements.txt
    ```
    Nhãn hợp lệ: `phong_trong`, `di_lai`, `ngoi_yen`, `dung_yen`, `nam_yen`, `nhieu`.
 3. Script tự ghi file vào `data/raw/` và thêm một dòng vào `data/sessions.csv`. Điền thêm cột `ghi_chu` nếu có điều bất thường.
-4. Phân tích: `python ml/baseline.py` (đánh giá chia train/test theo **ngày**, không chia ngẫu nhiên).
+4. Phân tích: `python ml/baseline.py --feature motion` và `python ml/baseline.py --feature breath` (đánh giá chia train/test theo **ngày**, không chia ngẫu nhiên).
 
 ## Nguyên tắc
 - Đo trước, xây sau. Chưa có số đo thì không nói độ chính xác.

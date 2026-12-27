@@ -4,3 +4,6 @@ Mẫu: ngày · quyết định · vì sao · phương án đã cân nhắc · a
 
 - 2026-12-02 · Dùng ví dụ esp-csi của Espressif cho firmware, ghi dòng serial thô rồi mới phân tích · giữ dữ liệu gốc để phân tích lại khi đổi cách xử lý · tự viết firmware từ đầu (chậm hơn) · T
 - 2026-12-02 · Đánh giá chia theo ngày thu · tránh kết quả đẹp giả do các mẫu cùng phiên giống nhau · chia ngẫu nhiên · T
+- 2026-12-26 · Cử động phải kéo dài 2 giây, "phòng trống" phải kéo dài 30 giây mới xóa đồng hồ nằm yên · một lần đọc sai ở phút 9 từng làm chuông trễ từ 10 lên khoảng 19 phút · xóa ngay như cũ (dễ bỏ sót) · người dùng yêu cầu, hai con số là giá trị khởi đầu do Claude đề xuất, cần chỉnh theo dữ liệu thật
+- 2026-12-26 · Thêm dò nhịp thở vào baseline và màn hình demo, không cho nó bật hay tắt cảnh báo · chưa có dữ liệu người thật · dùng ngay để xác nhận phòng trống (nguy hiểm: có vị trí không thấy nhịp thở) · Claude đề xuất, đội xem lại sau Mốc A
+- 2026-12-27 · Demo có luật phòng ngủ: ban đêm và nằm xuống từ từ thì chờ gấp 6 lần, còn lại chờ gấp 2 lần, không bao giờ tắt hẳn cảnh báo · nằm yên trên giường là bình thường, nhưng bỏ sót người ngất nguy hiểm hơn báo thừa · tắt cảnh báo khi ngủ (bỏ sót người ngất trên giường) · người dùng yêu cầu, các con số do Claude đề xuất, chưa thử với người thật
