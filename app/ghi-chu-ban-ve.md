@@ -1,6 +1,6 @@
 # Ghi chú bản vẽ mẫu cho app
 
-- **Nguồn:** `SafeNest-so-do-he-thong.drawio`, bản ngày 28/12/2026, mã đội P27-033. Hiện file nằm ở `D:\Download`, chưa có trong repo.
+- **Nguồn:** [so-do/SafeNest-so-do-he-thong.drawio](../so-do/SafeNest-so-do-he-thong.drawio), bản ngày 28/12/2026, mã đội P27-033. Mở bằng draw.io hoặc app.diagrams.net.
 - **Người ghi:** Claude, ngày 28/12/2026.
 - **Mục đích:** để Khang và cả đội nắm bản vẽ nói gì về app, phần nào khớp với code hiện tại, phần nào chưa khớp.
 - **Chưa làm app.** Giao diện và nền tảng vẫn do Khang quyết.

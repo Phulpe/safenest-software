@@ -16,6 +16,7 @@ Phát hiện người cao tuổi nằm bất động bất thường bằng Wi-F
 | `data/` | `sessions.csv` (nhật ký phiên thu). `raw/`, `processed/` **không đưa lên git** |
 | `nhat-ky/`, `quyet-dinh.md` | Nhật ký làm việc và nhật ký quyết định |
 | `bao-cao/`, `minh-chung/` | Báo cáo và ảnh/video minh chứng |
+| `so-do/` | Bản vẽ hệ thống draw.io (8 trang, gồm app mẫu). Ghi chú ở `app/ghi-chu-ban-ve.md` |
 | `tests/` | Kiểm thử không cần phần cứng |
 | `docs/` | Kế hoạch, pitch, slide sơ tuyển, bảng số liệu đã kiểm chứng |
 
