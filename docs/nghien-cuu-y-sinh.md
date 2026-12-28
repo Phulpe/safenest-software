@@ -94,6 +94,52 @@ Cách đánh giá giữ như quy tắc của dự án: chia theo ngày, rồi b�
 - Người đột quỵ hoặc mệt lả vẫn có thể cử động yếu, nên đồng hồ "im" có thể chạy chậm. Vì vậy cần thêm trần thời gian ở trong phòng (đã vào quá lâu mà chưa ra thì báo, dù còn cử động). **Điểm này chưa có trong `demo/` và bản vẽ. Nên bàn với đội.**
 - Mọi con số độ chính xác trong tài liệu đều từ phòng thí nghiệm, người trẻ, ngã giả.
 
+## 6b. Ngã rồi bất tỉnh nhiều giờ: khi nào ESP32-S3 (ăng-ten PCB) và học máy bắt được
+
+### Trả lời ngắn
+- **"Bất tỉnh nhiều giờ" không phải thứ học máy cần học.** Khi biết chắc có người trong phòng (nhờ cảm biến cửa), chỉ cần thấy họ im quá ngưỡng là báo được **trong vài phút**, không phải chờ vài giờ. Việc này do luật làm, không cần model.
+- Học máy chỉ hữu ích ở **khoảnh khắc ngã**: một cú cử động mạnh, nhanh, rồi im hẳn. Nhận ra khoảnh khắc này thì báo sớm hơn. Ngoài ra, học máy còn giúp **không để nhiễu (nước chảy, quạt) che mất trạng thái im**.
+- Những gì bắt được hay không phụ thuộc nhiều vào **chỗ đặt router và nút thu**, nhiều hơn là vào model.
+
+### Bảng trường hợp
+
+| Trường hợp | Bắt được không | Vì sao |
+|---|---|---|
+| Ngã **trên đường sóng** giữa router và nút thu, sau đó im hẳn, cửa đóng | **Có**, khá chắc | Lúc ngã, CSI thay đổi lớn trong khoảng 1 giây, rồi rơi về mức gần như phòng trống. Luật "cửa đóng + im" báo được. Model nhận ra cú ngã thì báo sớm hơn. Trong phòng thí nghiệm đạt 80–94%, nhưng khi đổi phòng giảm còn khoảng 80% (FallDeFi) |
+| Ngã xong còn **cử động yếu** (cố gượng dậy, cựa quậy) | Có, nhờ luật | Cử động yếu và ngắn không đủ để xóa đồng hồ, vì `demo/` đòi cử động kéo dài khoảng 2 giây. Người cựa quậy liên tục thì đồng hồ có thể không chạy. Vì thế cần thêm **trần thời gian ở trong phòng** (mục 6) |
+| **Gục từ từ** (trượt dựa tường, gục khi ngồi bồn cầu) | Luật bắt được. Model ngã thì **hay bỏ sót** | Động tác chậm giống ngồi xuống. Tài liệu ghi nhận đây là chỗ yếu của phát hiện ngã bằng Wi-Fi (WiFall, WmFall) |
+| Người bất tỉnh **còn thở**, nằm trên đường sóng, gần nút thu, phòng yên | **Có thể** thấy nhịp thở | Chỉ mới có thí nghiệm nhỏ. Với ăng-ten PCB, chỉ đo biên độ, lại phụ thuộc tư thế nằm, nên **không ổn định trong nhiều giờ**. Chỉ dùng để xác nhận "còn người", **không** dùng để tắt cảnh báo |
+| Ngã ở **góc khuất**: sau rèm, sau tường, ngoài đường sóng | Khó | Thân người nằm thấp, ngoài vùng sóng đi qua, nên CSI thay đổi rất ít. Lúc ngã vẫn có thể thấy cú cử động, nhưng yếu. Luật cửa + im vẫn báo được nếu CSI không bị nhiễu |
+| **Vòi sen vẫn chảy** sau khi ngã | **Nguy cơ bỏ sót** | Nước chảy bị đo thành cử động liên tục, nên đồng hồ "im" không chạy. Đây là tình huống rất thật: ngã khi đang tắm. Cách xử lý: trần thời gian ở trong phòng, và model nhận ra "nước chảy đều" khác "người cử động" (xem dưới) |
+| **Quạt hút, máy giặt** rung gần đó | Nguy cơ bỏ sót | Giống trường hợp nước chảy |
+| Mạch **khởi động lại** hoặc **hiệu chuẩn lại** khi người đang nằm trên sàn | **Không**, nếu thiết kế sai | Mức nền mới sẽ "nuốt" luôn người nằm đó, coi như phòng trống. Sau khởi động lại, máy cũng quên là có người bên trong. Phải **cấm hiệu chuẩn lại khi cửa báo có người**, và **lưu trạng thái** (có người, đang đếm) vào bộ nhớ |
+| Mức nền **trôi dần trong nhiều giờ** (nhiệt độ, độ ẩm, AGC) | Có thể sai sau vài giờ | Tài liệu cho thấy CSI trôi theo nhiệt độ và độ ẩm, và AGC làm biên độ nhảy. Cần chuẩn hóa theo tổng công suất (`breathing.py` đã làm) và **không cho mức nền tự cập nhật khi có người** |
+| **Hai người** hoặc có thú cưng | Không phân biệt được | Cửa không đếm được người. Đã ghi ở trang 3 bản vẽ |
+| Phân biệt **bất tỉnh** với **ngồi yên lặng lâu** | Không | Cả hai đều chỉ là "im". Phải dựa vào thời gian, và học thói quen từng nhà (lớp 2) |
+| Nhịp tim, mức ý thức | Không | Ngoài khả năng của ESP32 |
+
+### Điều kiện phần cứng với ESP32-S3 dùng ăng-ten PCB
+- **Ăng-ten PCB có hướng.** Espressif viết rằng ăng-ten ngoài (IPEX) cho CSI tốt hơn ăng-ten PCB. Hướng của mạch quyết định vùng nào nhạy. Khi thử, xoay mạch theo vài hướng và ghi lại hướng tốt nhất. Mạch ESP32-S3-DevKitC-1**U** có đầu nối ăng-ten ngoài, đáng thử nếu bản PCB không đủ. Lưu ý: ăng-ten ngoài lắp hay đặt sai còn kém hơn ăng-ten PCB.
+- **Người nằm trên sàn phải nằm trong vùng sóng.** Bản vẽ đặt nút thu "cao, chỗ khô". Nếu cả router và nút đều đặt cao, đường sóng đi qua ngang ngực người đứng nhưng **ở trên cao so với người nằm**, nên người nằm sàn có thể làm CSI thay đổi rất ít. Đây là giả định từ kiến thức sóng vô tuyến, tài liệu chưa đo. **Phải thử:** đặt đường sóng chéo qua chỗ dễ ngã (cạnh bồn cầu, chỗ tắm), ở vài độ cao. Đồng thời giữ an toàn điện: không để nước bắn tới.
+- **Chip:** Espressif xếp chất lượng CSI là C5 > C6 > C3 ≈ S3. S3 dùng được nhưng không phải tốt nhất.
+- **Gói tin phải đều**, khoảng 100 gói mỗi giây. Router bận hoặc đổi kênh sẽ làm mất gói. Mất gói phải được coi là **"không biết"**, không phải "im" (`demo/` đã làm như vậy).
+
+### Học máy nên làm gì ở đây
+
+| Việc | Đầu vào | Model | Được làm gì với cảnh báo |
+|---|---|---|---|
+| Nhận ra **cú ngã** (cử động mạnh đột ngột rồi im) | Cửa sổ khoảng 4 giây quanh sự kiện: độ lớn và độ dài cú cử động, entropy phổ, mức im ngay sau đó | Random Forest | Rút ngắn thời gian chờ |
+| Nhận ra **nhiễu đều** (nước chảy, quạt) khác **người cử động** | Cửa sổ 10–30 giây: độ đều theo thời gian (người cử động thì từng đợt, nước chảy thì đều), phổ tần | Random Forest | Cho đồng hồ "im" tiếp tục chạy dù CSI "động". **Cẩn thận:** nhận sai thì báo nhầm khi người đang tắm bình thường, nên luôn kèm trần thời gian |
+| Thấy **nhịp thở** của người nằm | Cửa sổ 30 giây, dải 0,1–0,5 Hz (`breathing.py`) | Ngưỡng hoặc Random Forest | Chỉ để ghi nhận và hiển thị, chưa dùng để báo |
+| Học **thời gian bình thường** của từng nhà | Nhật ký các lần vào nhà tắm | Thống kê (phân vị) | Hạ ngưỡng, không vượt trần |
+
+### Cách thử để biết nhà mình bắt được tới đâu
+1. Người trẻ nằm trên nệm ở 4–5 vị trí trong nhà tắm (cạnh bồn cầu, chỗ tắm, sát cửa, góc), mỗi vị trí 5 phút nằm im. Thử ở 2–3 độ cao đặt nút thu. Ghi lại vị trí nào CSI còn thấy khác phòng trống, và có thấy nhịp thở không.
+2. Diễn `nga_nhanh` và `guc_ngoi` ở các vị trí đó. Đo xem cú ngã có vượt ngưỡng không.
+3. Lặp lại với vòi sen mở và quạt bật.
+4. Để phòng trống liên tục 2–4 giờ, đếm báo nhầm và xem mức nền trôi bao nhiêu.
+5. Rút điện mạch khi "có người" để thử: sau khi khởi động lại, máy có còn nhớ trạng thái không.
+
 ## 7. Việc tiếp theo (Phulpe)
 1. Mở các bài gốc (mục Nguồn), kiểm tra lại những số định dùng, rồi chép vào `docs/so-lieu-dung-duoc.md`. Hiện file đó vẫn ghi "long lie" là chưa kiểm chứng. Bài BMC Geriatrics 2023 là nguồn tốt để kiểm.
 2. Đề xuất với đội luật **trần thời gian ở trong phòng** (mục 6).
@@ -123,4 +169,10 @@ Cách đánh giá giữ như quy tắc của dự án: chia theo ngày, rồi b�
 - Phát hiện co giật ban đêm bằng Wi-Fi: https://arxiv.org/pdf/2103.13556
 - Tổng quan cảm biến Wi-Fi cho sức khỏe: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9952765/
 - Phát hiện bất thường trong sinh hoạt (JMIR): https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9039812/
+- Espressif, ESP-CSI (ăng-ten IPEX tốt hơn ăng-ten PCB có hướng; xếp hạng chip): https://docs.espressif.com/projects/esp-techpedia/en/latest/esp-friends/solution-introduction/esp-csi/esp-csi-solution.html
+- Ăng-ten ESP32-S3-WROOM-1 so với ăng-ten ngoài, nhận biết hoạt động xuyên tường (arXiv 2401.01388): https://arxiv.org/html/2401.01388v1
+- Ăng-ten ngoài không tự động tốt hơn: https://www.teachmemicro.com/adding-antenna-to-esp32/
+- OpenCSI, mức nền nuốt người đang ở trong phòng, trôi theo giờ: https://arxiv.org/pdf/2607.26665
+- AGC làm sai lệch CSI theo thời gian: https://arxiv.org/pdf/2605.26836
+- CSI trôi theo nhiệt độ, độ ẩm: https://tu-chemnitz.de/informatik/CAS/publications/pdfs/Environmental2024.pdf
 - Hoạt động nhà tắm ban đêm, theo dõi sa sút trí tuệ (JMIR Aging 2022). Kết quả tìm kiếm trả về hai bài, cần mở ra xem bài nào đúng: https://aging.jmir.org/2022/3/e38211 · https://aging.jmir.org/2022/2/e28260
