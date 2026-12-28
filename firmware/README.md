@@ -1,6 +1,6 @@
 # Firmware thu CSI
 
-Có hai cách làm firmware. Đội chưa chốt sẽ dùng cách nào (xem `handoff.md`).
+Có hai cách làm firmware. Đội chưa chốt sẽ dùng cách nào.
 
 ## Cách A: Arduino IDE (máy `D:\P-Inno2027`, cài 28/12/2026)
 

@@ -2,6 +2,19 @@
 
 Phát hiện người cao tuổi nằm bất động bất thường bằng Wi-Fi CSI (ESP32), không camera, không thiết bị đeo. Dự án dự thi P-Innovation 2027 (PTIT).
 
+Đội C0mT4m367AI: Khang phụ trách IoT, hệ thống nhúng và app; Phúc phụ trách nghiên cứu, phân tích số đo và kinh doanh.
+
+## Tình trạng (28/12/2026)
+| Phần | Tình trạng |
+|---|---|
+| Mạch ESP32-S3 thu sóng Wi-Fi, thấy cử động | Đã chạy trên mạch thật. Bản ghi và số đo chưa có trong repo |
+| Đếm thời gian nằm im, chuông, cảnh báo hai bậc | Đã có code trong `demo/` và `hub/`, mới thử bằng dữ liệu mô phỏng |
+| Phân biệt nằm yên với phòng trống | Chưa làm được, dự kiến thêm cảm biến cửa |
+| Học thói quen từng nhà, app Android | Mới có thiết kế, chưa có code |
+| Độ chính xác | Chưa đo |
+
+Repo này là bản dành cho ban tổ chức. Lịch sử commit giữ nguyên ngày giờ; ghi chú nội bộ và thông tin liên hệ cá nhân đã được lược bỏ. Đội có dùng trợ lý AI (Claude), ghi trong lời commit và đầu các tài liệu nghiên cứu.
+
 ## Cấu trúc
 | Thư mục | Nội dung |
 |---|---|
@@ -10,15 +23,15 @@ Phát hiện người cao tuổi nằm bất động bất thường bằng Wi-F
 | `ml/` | `baseline.py`: đặc trưng cử động hoặc nhịp thở, đánh giá chia theo ngày. `breathing.py`: dò dao động giống nhịp thở |
 | `hub/` | `state_machine.py`: máy trạng thái "có người → nằm yên → cảnh báo nấc thang" |
 | `demo/` | Demo thời gian thực cho phỏng vấn: biểu đồ, chuông, API cảnh báo cho app. Xem `demo/README.md` |
-| `app/` | App SafeNest của đội cho người nhà, thay Telegram. App Android: Khang thiết kế, Phulpe viết code. API ở `docs/app-api.md` |
+| `app/` | App SafeNest của đội cho người nhà, thay Telegram. App Android, chưa có code. API ở `docs/app-api.md` |
 | `server/` | Máy chủ cảnh báo khi điện thoại ở ngoài mạng nhà (chưa làm) |
-| `AGENTS.md`, `handoff.md` | Quy tắc làm việc và sổ bàn giao giữa các phiên |
 | `data/` | `sessions.csv` (nhật ký phiên thu). `raw/`, `processed/` **không đưa lên git** |
 | `nhat-ky/`, `quyet-dinh.md` | Nhật ký làm việc và nhật ký quyết định |
 | `bao-cao/`, `minh-chung/` | Báo cáo và ảnh/video minh chứng |
 | `so-do/` | Bản vẽ hệ thống draw.io (8 trang, gồm app mẫu). Ghi chú ở `app/ghi-chu-ban-ve.md` |
 | `tests/` | Kiểm thử không cần phần cứng |
-| `docs/` | Kế hoạch, pitch, slide sơ tuyển, bảng số liệu đã kiểm chứng |
+| `docs/` | Nghiên cứu, kế hoạch kỹ thuật, slide, bảng số liệu đã kiểm chứng |
+| `tai-lieu-phong-van/` | Bảng so sánh với ba sản phẩm gần nhất |
 
 ## Cài đặt
 ```
