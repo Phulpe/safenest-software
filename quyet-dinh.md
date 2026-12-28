@@ -12,3 +12,4 @@ Mẫu: ngày · quyết định · vì sao · phương án đã cân nhắc · a
 - 2026-12-28 · App SafeNest là app Android. Phân công: Khang thiết kế giao diện, Phulpe viết code app và nghiên cứu model · người dùng (Phulpe) giao · iOS, web · người dùng quyết
 - 2026-12-28 · Tạm dừng viết code app. Mỗi người một mảng riêng, mỗi người dùng agent riêng. Mảng của Phulpe bây giờ là nghiên cứu y sinh, sức khỏe và cách học máy phát hiện · tránh hai agent làm chồng lên nhau · làm chung các mảng · Phulpe quyết
 - 2026-12-28 · Không ai trong nhà phải mang thẻ hay vòng BLE, kể cả dạng tùy chọn · giữ đúng tiêu chí "không thiết bị đeo" · thẻ BLE tùy chọn cho bà · đội quyết (Phulpe báo lại)
+- 2026-12-28 · Phân công lại: Khang lo IoT, hệ thống nhúng và app; Phúc (Phulpe) lo các phần còn lại. Thay cho phân công cũ ghi Phulpe viết code app · mỗi người một mảng rõ ràng · Phulpe viết code app, phần cứng chưa có người lo · Phulpe quyết
