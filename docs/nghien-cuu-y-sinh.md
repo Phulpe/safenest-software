@@ -2,9 +2,11 @@
 
 **Ngày:** 28/12/2026 · **Phụ trách:** Phulpe · **Người viết:** Claude · **Trạng thái:** bản đầu, cần đội đọc lại.
 
+**Số đã đối chiếu với bài gốc** (28/12/2026) nằm ở `so-lieu-dung-duoc.md` trên nhánh `workspace`. Số nào không có ở đó thì chưa được kiểm chứng.
+
 **Lưu ý quan trọng:**
 - SafeNest **không chẩn đoán bệnh**. Nghiên cứu này chỉ để hiểu các ca nguy hiểm trông thế nào qua sóng Wi-Fi và cảm biến cửa, từ đó thiết kế cảnh báo cho đúng.
-- Số liệu lấy từ các bài báo nêu ở cuối file. Phần lớn là nghiên cứu nhỏ, hồi cứu, hoặc làm ở nước khác. Trước khi đưa con số nào vào hồ sơ, phải mở bài gốc kiểm tra rồi chép vào `docs/so-lieu-dung-duoc.md`.
+- Số liệu lấy từ các bài báo nêu ở cuối file. Phần lớn là nghiên cứu nhỏ, hồi cứu, hoặc làm ở nước khác. Trước khi đưa con số nào vào hồ sơ, phải mở bài gốc kiểm tra rồi chép vào `so-lieu-dung-duoc.md` (nhánh `workspace`).
 
 ## 1. Vì sao là nhà tắm
 
@@ -17,7 +19,7 @@
 | Tình huống | Chuyện gì xảy ra | Vì sao hay xảy ra ở nhà tắm | Trông thế nào qua cảm biến | Mức khẩn |
 |---|---|---|---|---|
 | **Ngã rồi không tự dậy được** ("long lie") | Ngã, không đứng lên được, nằm trên sàn | Sàn ướt, phải đứng lên ngồi xuống, xoay người | Một cú cử động mạnh và ngắn, sau đó im hoặc chỉ cử động yếu kéo dài. Cửa vẫn đóng | Nằm trên sàn **hơn 1 giờ** là mốc nguy hiểm. Tiêu cơ vân (rhabdomyolysis) có thể dẫn tới suy thận. Một nghiên cứu ở Pháp: khoảng 90% ca tiêu cơ vân ở người từ 70 tuổi là do nằm lâu sau ngã, tử vong 30 ngày khoảng 10,5% (bệnh nhân nằm viện) |
-| **Ngất** (tụt huyết áp tư thế, ngất khi đi tiểu hoặc đại tiện, tắm nước nóng) | Mất ý thức vài giây đến vài phút, gục xuống, thường tự tỉnh lại | Đứng dậy nhanh khỏi bồn cầu, rặn, nước nóng làm giãn mạch. Tụt huyết áp tư thế gặp ở khoảng 1/5 người cao tuổi sống ở cộng đồng | Gục xuống đột ngột, im một lúc. **Nếu tỉnh lại thì có cử động trở lại** | Nguy hiểm chủ yếu do chấn thương đầu khi ngã, hoặc đuối nước nếu ngất trong bồn |
+| **Ngất** (tụt huyết áp tư thế, ngất khi đi tiểu hoặc đại tiện, tắm nước nóng) | Mất ý thức vài giây đến vài phút, gục xuống, thường tự tỉnh lại | Đứng dậy nhanh khỏi bồn cầu, rặn, nước nóng làm giãn mạch. Theo một tổng quan, tụt huyết áp tư thế gặp ở tới 30% người trên 75 tuổi | Gục xuống đột ngột, im một lúc. **Nếu tỉnh lại thì có cử động trở lại** | Nguy hiểm chủ yếu do chấn thương đầu khi ngã, hoặc đuối nước nếu ngất trong bồn |
 | **Ngừng tim, rối loạn nhịp** | Tim ngừng bơm máu. Khoảng một nửa số ca có kiểu thở ngáp (agonal) vài phút đầu, sau đó ngừng thở | Rặn mạnh, nước nóng. Ở Nhật, một khảo sát cho thấy khoảng 33% sự cố liên quan đến tắm là ngừng tim. Ngừng tim khi đi vệ sinh cũng không hiếm | Gục đột ngột, có thể vài cử động hoặc thở ngáp ngắn, rồi **im hoàn toàn, không còn nhịp thở** | **Khẩn nhất: tính bằng phút.** SafeNest chỉ có thể báo sớm để người thân tới hoặc gọi 115, không thay được cấp cứu |
 | **Đột quỵ** | Yếu hoặc liệt nửa người, nói khó, có thể ngã | Rặn, thay đổi huyết áp khi tắm. Một nghiên cứu Nhật ghi nhận 78 ca đột quỵ xảy ra khi đang tắm | Có thể ngã hoặc ngồi gục. **Vẫn thở, có thể còn cử động yếu** nhưng không đứng dậy ra ngoài được | Khẩn, vì điều trị càng sớm càng tốt |
 | **Co giật** (động kinh, hạ đường huyết nặng…) | Cử động mạnh, nhịp nhàng, thường 1–3 phút, sau đó lơ mơ hoặc im | Không đặc trưng cho nhà tắm, nhưng nguy hiểm vì sàn cứng và nước | **Cử động mạnh, đều, kéo dài bất thường**, rồi im | Khẩn nếu kéo dài hoặc xảy ra trong nước |
@@ -52,8 +54,8 @@ Gần như mọi tình huống trên đều **kết thúc giống nhau**: ngư�
 ## 5. Học máy phát hiện thế nào cho đúng
 
 ### Vấn đề lớn nhất: không có dữ liệu sự cố thật
-- Ngã thật rất hiếm và khó ghi lại. Một tổng quan cho biết chỉ có vài nghiên cứu ghi được ngã thật, phần lớn dưới 30 ca. Bộ dữ liệu ngã thật lớn nhất (FARSEEING) có 208 ca, dùng cảm biến đeo, không phải Wi-Fi.
-- **Mô hình học từ ngã giả có thể sụp đổ khi gặp ngã thật.** Một sản phẩm báo độ nhạy 94% trên ngã giả, nhưng chỉ còn **25%** trên ngã thật.
+- Ngã thật rất hiếm và khó ghi lại. Phần lớn nghiên cứu ngã thật có dưới 30 lần ngã. Một nghiên cứu lớn dùng 143 lần ngã thật của 40 người từ bộ FARSEEING, bằng cảm biến đeo, không phải Wi-Fi.
+- **Mô hình học từ ngã giả có thể sụp đổ khi gặp ngã thật.** Một thiết bị đạt độ nhạy khoảng 94% trên ngã giả, nhưng chỉ còn **25%** trên ngã thật (Palmerini 2020). Một tổng quan khác: 13 cách phát hiện ngã có độ nhạy trung bình 91% trên ngã giả, chỉ còn 57% trên ngã thật.
 - Ngất, đột quỵ, ngừng tim lại càng không thể đóng giả hay thu thập.
 
 → **Kết luận:** không nên để một model học máy "nhận ra bệnh" quyết định có báo hay không. Học máy chỉ nên **học thói quen** và **làm tín hiệu phụ để báo sớm hơn**.
