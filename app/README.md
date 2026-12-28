@@ -4,6 +4,7 @@
 
 - **Người thiết kế:** Khang. Khang chọn nền tảng và giao diện. Chưa có code.
 - **Kết nối với hub:** xem [docs/app-api.md](../docs/app-api.md).
+- **Bản vẽ mẫu 12 màn hình và các điểm cần chốt:** xem [ghi-chu-ban-ve.md](ghi-chu-ban-ve.md).
 - **Không dùng dịch vụ nhắn tin bên thứ ba.** Nếu buộc phải dùng (ví dụ dịch vụ đẩy thông báo của Android hay iOS), ghi lý do vào `quyet-dinh.md` trước.
 
 Việc tối thiểu app phải làm được:
