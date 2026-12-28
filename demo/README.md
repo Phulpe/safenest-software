@@ -41,7 +41,7 @@ Theo `firmware/README.md`, dùng ví dụ `csi_recv_router` của Espressif. Bo 
 
 ## Cảnh báo cho app
 
-Mỗi lần có bậc 1, bậc 2, hoặc cảnh báo được tắt, demo thêm một mục vào `GET /alerts`. App SafeNest (Khang thiết kế, xem `app/README.md`) đọc từ đó và gửi "Đã kiểm tra" qua `POST /command`. Chi tiết ở [docs/app-api.md](../docs/app-api.md).
+Mỗi lần có bậc 1, bậc 2, hoặc cảnh báo được tắt, demo thêm một mục vào `GET /alerts`. App Android SafeNest (Khang thiết kế, Phulpe viết code, xem `app/README.md`) đọc từ đó và gửi "Đã kiểm tra" qua `POST /command`. Chi tiết ở [docs/app-api.md](../docs/app-api.md).
 
 Xem thử khi demo đang chạy: http://127.0.0.1:8000/alerts?since=0
 

@@ -1,6 +1,6 @@
 # API cho app SafeNest
 
-App SafeNest do đội tự làm. **Khang** thiết kế giao diện và chọn nền tảng. File này chỉ mô tả phần đã có sẵn ở phía hub (hiện là `demo/app.py`) để app lấy cảnh báo và gửi phản hồi.
+App SafeNest là **app Android** do đội tự làm: **Khang** thiết kế giao diện, **Phulpe** viết code. File này chỉ mô tả phần đã có sẵn ở phía hub (hiện là `demo/app.py`) để app lấy cảnh báo và gửi phản hồi.
 
 SafeNest không dùng dịch vụ nhắn tin bên thứ ba (Telegram, Zalo...). Cảnh báo đi thẳng từ hub tới app của đội.
 
@@ -62,9 +62,10 @@ Trả `200 {}` nếu nhận lệnh, `400 {}` nếu lệnh sai.
 
 Toàn bộ trạng thái mà trang demo đang dùng: trạng thái, mức cử động, nhật ký… Có trường `last_alert_id` để app biết có cảnh báo mới hay không. Các trường khác có thể đổi theo giao diện demo, nên app chỉ nên dựa vào `/alerts` và `/command`.
 
-## Chưa có, cần bàn với Khang
+## Chưa có, cần bàn trong đội
 
-- Đẩy thông báo khi app đang tắt hoặc chạy nền. Cần chọn cách không phụ thuộc bên thứ ba, hoặc ghi rõ vào `quyet-dinh.md` nếu buộc phải dùng dịch vụ đẩy của hệ điều hành.
+- Báo khi app chạy nền. Trên Android, cách thông thường là Firebase Cloud Messaging (dịch vụ của Google, tức là bên thứ ba). Cách không dùng bên thứ ba: một foreground service có thông báo cố định, giữ kết nối và hỏi `/alerts` định kỳ khi điện thoại ở cùng Wi-Fi với hub. Nếu chọn FCM thì phải ghi vào `quyet-dinh.md`.
+- Android 9 trở lên chặn HTTP thường theo mặc định. Khi thử với hub trong mạng nhà, cần khai báo `network_security_config` cho địa chỉ của hub. Bản sản phẩm nên dùng HTTPS.
 - Đăng nhập, ghép điện thoại với hub, nhiều người nhà nhận cùng lúc.
-- CORS: nếu app là trang web chạy ở địa chỉ khác hub, hub phải bật CORS. App di động gốc thì không cần.
+- CORS: app Android gốc không cần. Chỉ cần khi sau này làm thêm bản web chạy ở địa chỉ khác hub.
 - Kết nối khi điện thoại ở ngoài mạng nhà: cần máy chủ của đội (thư mục `server/`).

@@ -11,7 +11,7 @@ Mục tiêu: một chuỗi phần mềm chạy được từ ESP32 đến điệ
 | 3 | Phân tích và mô hình | Laptop | Python, numpy, scikit-learn; PyTorch chỉ khi cần | Baseline trước, học sâu sau |
 | 4 | Hub tại nhà | Laptop hoặc Raspberry Pi | Python service | Phát hiện thời gian thực, máy trạng thái "nằm yên", chuông bậc 1 |
 | 5 | Máy chủ cảnh báo | VPS hoặc dịch vụ miễn phí | MQTT + FastAPI | Chỉ nhận sự kiện, không nhận CSI thô |
-| 6 | Kênh cảnh báo người thân | Điện thoại | App SafeNest của đội (Khang thiết kế), không dùng Telegram, Zalo hay dịch vụ nhắn tin bên thứ ba | Có nút "đúng / báo nhầm" |
+| 6 | Kênh cảnh báo người thân | Điện thoại | App Android SafeNest của đội (Khang thiết kế, Phulpe viết code), không dùng Telegram, Zalo hay dịch vụ nhắn tin bên thứ ba | Có nút "đúng / báo nhầm" |
 | 7 | Trang quản lý đơn giản | Web | HTML/JS hoặc Streamlit | Xem sự kiện, phản hồi, nhịp "còn sống" |
 | 8 | Báo cáo tuần bằng LLM | Máy chủ | Tùy chọn, làm sau cùng | Không nằm trong đường cảnh báo khẩn |
 

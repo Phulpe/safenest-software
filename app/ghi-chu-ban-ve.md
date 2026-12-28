@@ -2,8 +2,8 @@
 
 - **Nguồn:** [so-do/SafeNest-so-do-he-thong.drawio](../so-do/SafeNest-so-do-he-thong.drawio), bản ngày 28/12/2026, mã đội P27-033. Mở bằng draw.io hoặc app.diagrams.net.
 - **Người ghi:** Claude, ngày 28/12/2026.
-- **Mục đích:** để Khang và cả đội nắm bản vẽ nói gì về app, phần nào khớp với code hiện tại, phần nào chưa khớp.
-- **Chưa làm app.** Giao diện và nền tảng vẫn do Khang quyết.
+- **Mục đích:** để Khang (thiết kế), Phulpe (viết app Android) và cả đội nắm bản vẽ nói gì về app, phần nào khớp với code hiện tại, phần nào chưa khớp.
+- **Chưa làm app.** Nền tảng đã chốt là Android. Giao diện theo thiết kế của Khang.
 
 ## 1. Bản vẽ có gì (8 trang)
 
@@ -67,7 +67,7 @@ API hiện có: `GET /alerts`, `POST /command` (`ack`, `false_alarm`, `calibrate
 | 12 Cài đặt | `scale` (độ nhạy) | Người nhận, thứ tự gọi, ngưỡng im, tạm hoãn, tắt hẳn có ông bà đồng ý, thêm nút |
 | 1–4, 6 | Không | Đăng nhập, ghép nút bằng QR, cấu hình Wi-Fi, vẽ nhà, học im lặng |
 
-## 4. Chỗ bản vẽ chưa khớp, cần đội chốt trước khi Khang làm
+## 4. Chỗ bản vẽ chưa khớp, cần đội chốt trước khi làm app
 
 1. **Bản vẽ vẫn còn dịch vụ bên thứ ba.** Bot Telegram xuất hiện ở trang 1, 4, 7 và 8. Đám mây "gửi tin theo bậc" qua Zalo, SMS và gọi điện tự động (trang 1). Đăng nhập bằng mã xác nhận SMS (trang 8) cũng cần nhà mạng hoặc dịch vụ SMS. Các điểm này trái với quyết định 28/12: không dùng dịch vụ bên thứ ba. Cần sửa bản vẽ, hoặc ghi rõ ngoại lệ vào `quyet-dinh.md`. Riêng nút "Gọi 115" và "Gọi về nhà" chỉ mở trình gọi điện của máy, không cần dịch vụ ngoài.
 2. **Logic báo động khác code hiện tại.**
@@ -79,7 +79,8 @@ API hiện có: `GET /alerts`, `POST /command` (`ack`, `false_alarm`, `calibrate
 5. **"Nhà không có ai" (trang 4).** Dùng thật thì báo thẳng cho con cháu, không chờ người bấm. App cần biết nhà có người hay không. Code hiện tại chưa có thông tin này.
 
 ## 5. Câu hỏi cho Khang và đội
-- App chạy trên nền tảng nào (Android, iOS, web)? Bản demo thi có cần đủ 12 màn không, hay chỉ màn 7, 8, 9?
+- ~~Nền tảng nào?~~ Đã chốt: Android (28/12/2026).
+- Bản demo thi có cần đủ 12 màn không, hay chỉ màn 7, 8, 9?
 - Khi app tắt mà vẫn phải báo được, dùng cách gì cho đúng quyết định "không bên thứ ba"?
 - Chốt logic theo bản vẽ (có cảm biến cửa) hay theo `demo/` hiện tại?
 - Đăng nhập bằng gì nếu không dùng SMS?

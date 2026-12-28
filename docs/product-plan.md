@@ -155,7 +155,7 @@ Task: fill this table with real quotes before setting the kit price.
 | Privacy | Exclude zones; what data is kept; delete account |
 | Weekly report | Activity summary |
 
-The team builds its own app; Khang designs it and picks the platform. The hub already offers `GET /alerts` and `POST /command` for it (`docs/app-api.md`). No Telegram, Zalo or other third-party messenger.
+The team builds its own Android app; Khang designs it and Phulpe codes it. The hub already offers `GET /alerts` and `POST /command` for it (`docs/app-api.md`). No Telegram, Zalo or other third-party messenger.
 
 ### 3.6 Machine learning workflow
 
@@ -209,7 +209,7 @@ External help to seek during incubation: PCB/enclosure design mentor, mobile app
 | Node chip | ESP32-S3 / ESP32-C6 | EVT |
 | Hub computer | Pi 5 / compute module / smaller board | After measuring model compute needs |
 | 4G module | Cat-1 / Cat-4 | EVT, after power + price check |
-| Family channel | **Decided 28/12/2026: own SafeNest app**, no third-party messengers | Done; app platform chosen by Khang |
+| Family channel | **Decided 28/12/2026: own SafeNest app**, no third-party messengers | Done; Android app (decided 28/12/2026) |
 | Node backup power | Small cell in each node / none | EVT |
 
 ## 7. Biggest risks

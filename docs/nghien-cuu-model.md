@@ -1,6 +1,6 @@
 # Nghiên cứu: nên dùng model nào cho SafeNest
 
-**Ngày:** 28/12/2026 · **Người viết:** Claude · **Trạng thái:** đề xuất, đội chưa quyết.
+**Ngày:** 28/12/2026 · **Người viết:** Claude · **Người phụ trách:** Phulpe · **Trạng thái:** đề xuất, chưa quyết.
 
 Nghiên cứu hai loại model:
 - **A.** Model phát hiện từ CSI (sóng Wi-Fi).
