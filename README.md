@@ -1,6 +1,14 @@
 # SafeNest
 
-Phát hiện người cao tuổi nằm bất động bất thường bằng Wi-Fi CSI (ESP32), không camera, không thiết bị đeo. Dự án dự thi P-Innovation 2027 (PTIT).
+Phát hiện người ở nhà một mình nằm bất động bất thường bằng Wi-Fi CSI (ESP32), không camera, không thiết bị đeo. Dự án dự thi P-Innovation 2027 (PTIT).
+
+## Dành cho ai
+Ba nhóm có chung một vấn đề: gặp chuyện khi ở nhà một mình mà không ai biết.
+1. **Người lớn tuổi** (từ 60 tuổi) sống một mình hoặc ở nhà một mình ban ngày.
+2. **Người có bệnh nền, mới phẫu thuật, mới sinh hoặc khó đi lại.**
+3. **Người khỏe mạnh sống một mình**, như sinh viên ở trọ và người đi làm.
+
+Đội mở rộng từ người lớn tuổi sang ba nhóm ngày 28/12/2026 (xem `quyet-dinh.md`). Đội đang khảo sát để biết nhóm nào cần nhất. Slide và một số tài liệu viết trước ngày này chỉ nói về người lớn tuổi.
 
 Đội C0mT4m367AI: Khang phụ trách IoT, hệ thống nhúng và app; Phúc phụ trách nghiên cứu, phân tích số đo và kinh doanh.
 
