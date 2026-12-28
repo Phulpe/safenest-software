@@ -45,7 +45,7 @@ Mỗi nguồn cho một bằng chứng. Gộp lại thành xác suất "người
 | 4 | **Dáng đi lúc vào và mức cử động khi ngồi** (CSI) | Bằng chứng yếu, có ích khi chỉ có 2–3 người | Thấp đến trung bình | Model học riêng cho từng nhà |
 | 5 | **Gia đình xác nhận** | Khi chưa chắc, app hỏi máy cháu "Bạn đang ở nhà vệ sinh?". Cháu bấm "Đúng" thì lần này dùng ngưỡng của cháu | Cao | Mỗi câu trả lời cũng là một nhãn để model học dần |
 
-Phương án đeo vòng hay thẻ BLE cho bà: chính xác, rẻ (dự án mở ESPresense làm việc này). Nhưng trái với tiêu chí "không thiết bị đeo" của SafeNest. Chỉ nên là tùy chọn nếu gia đình muốn, và phải ghi vào `quyet-dinh.md`.
+Phương án đeo vòng hay thẻ BLE cho bà: chính xác, rẻ (dự án mở ESPresense làm việc này). Nhưng trái với tiêu chí "không thiết bị đeo" của SafeNest. **Đội đã quyết ngày 28/12/2026: không dùng, kể cả dạng tùy chọn** (xem `quyet-dinh.md`).
 
 ### Quy tắc an toàn khi chưa biết là ai
 
