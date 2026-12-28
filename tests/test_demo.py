@@ -1,17 +1,20 @@
-"""Kiểm thử bản demo bằng CSI giả (không cần ESP32, không gửi mạng)."""
+"""Kiểm thử bản demo bằng CSI giả (không cần ESP32, không gửi ra ngoài máy)."""
 import csv
+import json
 import pathlib
 import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
+import urllib.request
 
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "demo"))
 from app import App, Server, is_night, make_handler  # noqa: E402
 from engine import BEDROOM, DemoConfig, DemoEngine, motion_level  # noqa: E402
-from notify import load_settings  # noqa: E402
+from notify import AlertFeed  # noqa: E402
 from sources import ReplaySource, SimSource  # noqa: E402
 
 RATE = 100
@@ -207,27 +210,43 @@ class FakeBell:
     ringing = False
 
 
-class FakeTelegram:
-    def __init__(self):
-        self.sent = []
-
-    def send(self, text, on_done):
-        self.sent.append(text)
-
-
 class TestApp(unittest.TestCase):
-    def test_bell_and_telegram(self):
-        r, tg = Runner().calibrated(), FakeTelegram()
-        app = App(r.sim, r.engine, "phòng ngủ", FakeBell(), tg)
+    def test_bell_and_alert_feed(self):
+        r = Runner().calibrated()
+        app = App(r.sim, r.engine, "phòng ngủ", FakeBell())
         app._handle(["alert_l2"])
-        self.assertEqual(len(tg.sent), 1)
-        self.assertTrue(tg.sent[0].startswith("[MÔ PHỎNG]"))
+        [a] = app.alerts.since(0)
+        self.assertEqual((a["event"], a["severity"], a["area"]), ("alert_l2", "khan_cap", "phòng ngủ"))
+        self.assertTrue(a["simulated"])
+        self.assertTrue(a["text"].startswith("[MÔ PHỎNG]"))
         r.run("di_lai", 5)
         r.run("nam_yen", 24)
         app._handle([])
         self.assertTrue(app.bell.ringing)
         app.command("ack")
         self.assertFalse(app.bell.ringing)
+        self.assertEqual([x["severity"] for x in app.alerts.since(a["id"])], ["da_xu_ly"])
+
+    def test_log_only_events_are_not_sent_to_app(self):
+        app = App(SimSource(), DemoEngine(), "x", FakeBell())
+        app._handle(["signal_ok", "calibrated", "judged_sleep"])
+        self.assertEqual(app.alerts.since(0), [])
+
+    def test_alerts_endpoint(self):
+        r = Runner().calibrated()
+        app = App(r.sim, r.engine, "nhà tắm", FakeBell())
+        app._handle(["alert_l1", "alert_l2"])
+        with Server(("127.0.0.1", 0), make_handler(app)) as srv:
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            with urllib.request.urlopen(f"{base}/alerts?since=1") as resp:
+                body = json.load(resp)
+            with self.assertRaises(urllib.error.HTTPError) as bad:
+                urllib.request.urlopen(f"{base}/alerts?since=abc")
+            srv.shutdown()
+        self.assertEqual(body["last_id"], 2)
+        self.assertEqual([a["event"] for a in body["alerts"]], ["alert_l2"])
+        self.assertEqual(bad.exception.code, 400)
 
     def test_cannot_switch_rule_while_counting(self):
         r = Runner().calibrated()
@@ -265,11 +284,12 @@ class TestFiles(unittest.TestCase):
             self.assertEqual(len(got), 5)
             self.assertTrue(DemoEngine().feed(0, got[0]))
 
-    def test_settings_file(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = pathlib.Path(d) / ".env"
-            path.write_text("# ghi chú\nTELEGRAM_BOT_TOKEN=abc\nTELEGRAM_CHAT_ID='12'\n", encoding="utf-8")
-            self.assertEqual(load_settings(path), ("abc", "12"))
+    def test_alert_feed_keeps_newest(self):
+        feed = AlertFeed(maxlen=2)
+        for _ in range(3):
+            feed.add("alert_l1", "x", "nhà tắm", "live")
+        self.assertEqual([a["id"] for a in feed.since(0)], [2, 3])
+        self.assertFalse(feed.since(0)[0]["simulated"])
 
 
 if __name__ == "__main__":

@@ -9,8 +9,10 @@ Phát hiện người cao tuổi nằm bất động bất thường bằng Wi-F
 | `tools/` | `csi_logger.py`: ghi CSI từ cổng serial ra file, kèm nhãn và mốc thời gian |
 | `ml/` | `baseline.py`: đặc trưng cử động hoặc nhịp thở, đánh giá chia theo ngày. `breathing.py`: dò dao động giống nhịp thở |
 | `hub/` | `state_machine.py`: máy trạng thái "có người → nằm yên → cảnh báo nấc thang" |
-| `demo/` | Demo thời gian thực cho phỏng vấn: biểu đồ, chuông, Telegram. Xem `demo/README.md` |
-| `server/`, `app/` | Máy chủ cảnh báo và giao diện (làm từ tuần 5) |
+| `demo/` | Demo thời gian thực cho phỏng vấn: biểu đồ, chuông, API cảnh báo cho app. Xem `demo/README.md` |
+| `app/` | App SafeNest của đội cho người nhà, thay Telegram. Khang thiết kế. API ở `docs/app-api.md` |
+| `server/` | Máy chủ cảnh báo khi điện thoại ở ngoài mạng nhà (chưa làm) |
+| `AGENTS.md`, `handoff.md` | Quy tắc làm việc và sổ bàn giao giữa các phiên |
 | `data/` | `sessions.csv` (nhật ký phiên thu). `raw/`, `processed/` **không đưa lên git** |
 | `nhat-ky/`, `quyet-dinh.md` | Nhật ký làm việc và nhật ký quyết định |
 | `bao-cao/`, `minh-chung/` | Báo cáo và ảnh/video minh chứng |

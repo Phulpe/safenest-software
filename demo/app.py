@@ -3,7 +3,7 @@
     python demo/app.py --sim                       thử phần mềm, không cần ESP32
     python demo/app.py --port COM5 --record        ESP32 thật, đồng thời ghi lại
     python demo/app.py --replay data/raw/demo/x.csv    phát lại bản ghi thật
-Thêm --telegram để gửi tin khi leo thang tới người thân.
+App SafeNest (do đội tự làm) đọc cảnh báo qua GET /alerts, xem docs/app-api.md.
 """
 import argparse
 import datetime as dt
@@ -15,11 +15,12 @@ import threading
 import time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from engine import ALERT_L1, ALERT_L2, BATHROOM, BEDROOM, NORMAL, DemoConfig, DemoEngine  # noqa: E402
-from notify import Bell, Telegram, load_settings  # noqa: E402
+from notify import ALERT_KINDS, AlertFeed, Bell  # noqa: E402
 from sources import ReplaySource, SerialSource, SimSource  # noqa: E402
 
 TICK_S = 0.25
@@ -52,9 +53,10 @@ PREFIX = {"sim": "[MÔ PHỎNG] ", "replay": "[PHÁT LẠI] ", "live": ""}
 
 
 class App:
-    def __init__(self, source, engine, area, bell, telegram=None):
+    def __init__(self, source, engine, area, bell, alerts=None):
         self.source, self.engine, self.area = source, engine, area
-        self.bell, self.telegram = bell, telegram
+        self.bell = bell
+        self.alerts = alerts if alerts is not None else AlertFeed()
         self.time_mode = "dong_ho"  # hoặc "ngay", "dem" khi người vận hành giả lập giờ
         self.lock = threading.Lock()
         self.lines = queue.Queue()
@@ -88,22 +90,10 @@ class App:
     def _handle(self, events):
         for e in events:
             self.add_log(EVENT_TEXT[e], alert=e.startswith("alert"))
-            if e == "alert_l2":
-                self._notify()
+            if e in ALERT_KINDS:
+                self.alerts.add(e, f"{PREFIX[self.source.kind]}{EVENT_TEXT[e]}",
+                                self.area, self.source.kind)
         self.bell.ringing = self.engine.monitor.state in (ALERT_L1, ALERT_L2)
-
-    def _notify(self):
-        if not self.telegram:
-            self.add_log("Telegram đang tắt, không gửi tin")
-            return
-        text = (f"{PREFIX[self.source.kind]}SafeNest: nghi bất động bất thường, {self.area}, "
-                f"{dt.datetime.now():%H:%M}. Hãy gọi kiểm tra ngay.")
-        self.telegram.send(text, self._sent)
-
-    def _sent(self, error):
-        with self.lock:
-            self.add_log(f"Gửi Telegram thất bại: {error}" if error else "Đã gửi Telegram",
-                         alert=bool(error))
 
     def add_log(self, text, alert=False):
         self.log.appendleft({"time": f"{dt.datetime.now():%H:%M:%S}", "text": text, "alert": alert})
@@ -140,7 +130,7 @@ class App:
                     "time_mode": self.time_mode,
                     "source": self.source.kind, "source_status": self.source.status,
                     "sim_mode": getattr(self.source, "mode", None),
-                    "telegram": bool(self.telegram),
+                    "last_alert_id": self.alerts.last_id,
                     "history": list(self.history), "log": list(self.log)}
 
 
@@ -155,10 +145,19 @@ def make_handler(app):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path == "/":
+            url = urlsplit(self.path)
+            if url.path == "/":
                 self._send(200, (HERE / "index.html").read_bytes(), "text/html")
-            elif self.path == "/state":
+            elif url.path == "/state":
                 self._send(200, json.dumps(app.state()).encode())
+            elif url.path == "/alerts":
+                try:
+                    since = int(parse_qs(url.query).get("since", ["0"])[0])
+                except ValueError:
+                    return self._send(400, b"{}")
+                with app.lock:
+                    body = {"alerts": app.alerts.since(since), "last_id": app.alerts.last_id}
+                self._send(200, json.dumps(body, ensure_ascii=False).encode())
             else:
                 self._send(404, b"{}")
 
@@ -197,9 +196,10 @@ def parse_args(argv=None):
     p.add_argument("--area", help="Tên hiển thị, mặc định theo --zone")
     p.add_argument("--still", type=float, default=20, help="Số giây bất động trước khi kêu chuông")
     p.add_argument("--ack", type=float, default=10, help="Số giây chờ người trong nhà phản hồi")
-    p.add_argument("--telegram", action="store_true", help="Gửi tin Telegram thật")
     p.add_argument("--mute", action="store_true", help="Tắt chuông")
     p.add_argument("--http-port", type=int, default=8000)
+    p.add_argument("--host", default="127.0.0.1",
+                   help="0.0.0.0 để điện thoại cùng Wi-Fi mở được (chưa có mật khẩu)")
     return p.parse_args(argv)
 
 
@@ -220,23 +220,18 @@ def main(argv=None):
     except (OSError, ValueError, KeyError) as e:
         sys.exit(f"Không đọc được bản ghi: {e}")
 
-    telegram = None
-    if args.telegram:
-        token, chat_id = load_settings()
-        if not token or not chat_id:
-            sys.exit("Thiếu cấu hình Telegram. Xem demo/README.md")
-        telegram = Telegram(token, chat_id)
-
     engine = DemoEngine(DemoConfig(still_s=args.still, ack_s=args.ack))
     engine.zone = args.zone
-    app = App(source, engine, args.area or AREAS[args.zone], Bell(args.mute), telegram)
+    app = App(source, engine, args.area or AREAS[args.zone], Bell(args.mute))
     try:
-        server = Server(("127.0.0.1", args.http_port), make_handler(app))
+        server = Server((args.host, args.http_port), make_handler(app))
     except OSError:
         sys.exit(f"Cổng {args.http_port} đang được dùng, có thể demo cũ chưa tắt. "
                  "Bấm Ctrl+C ở cửa sổ cũ, hoặc thêm --http-port 8001")
     app.start()
     print(f"Mở http://127.0.0.1:{args.http_port}  (Ctrl+C để dừng)")
+    if args.host != "127.0.0.1":
+        print(f"Đang mở cho mạng ngoài ({args.host}). Chưa có mật khẩu: chỉ dùng trong Wi-Fi tin cậy.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

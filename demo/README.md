@@ -1,10 +1,10 @@
 # Demo SafeNest cho buổi phỏng vấn
 
-Chương trình đọc CSI từ một ESP32, vẽ mức cử động, kêu chuông trên laptop khi không còn cử động, rồi nhắn Telegram nếu không ai bấm "Đã kiểm tra".
+Chương trình đọc CSI từ một ESP32, vẽ mức cử động, kêu chuông trên laptop khi không còn cử động, rồi đưa cảnh báo bậc 2 sang app SafeNest nếu không ai bấm "Đã kiểm tra". Demo không dùng Telegram hay dịch vụ bên thứ ba nào.
 
 ## Cài một lần
 
-Chạy trong thư mục `safenest`:
+Chạy trong thư mục gốc của repo:
 
 ```powershell
 python -m venv .venv
@@ -33,24 +33,17 @@ Phát lại một bản ghi thật khi phần cứng gặp sự cố:
 
 Sau đó mở http://127.0.0.1:8000. Khi mô phỏng hoặc phát lại, trang luôn hiện dải vàng ghi rõ nguồn dữ liệu.
 
-Tùy chọn: `--zone phong_ngu` (luật phòng ngủ, xem bên dưới), `--still 20` (giây không cử động trước khi kêu chuông), `--ack 10` (giây chờ phản hồi), `--area "tên"` (tên hiển thị, mặc định theo luật đang chọn), `--mute`, `--telegram`.
+Tùy chọn: `--zone phong_ngu` (luật phòng ngủ, xem bên dưới), `--still 20` (giây không cử động trước khi kêu chuông), `--ack 10` (giây chờ phản hồi), `--area "tên"` (tên hiển thị, mặc định theo luật đang chọn), `--mute`, `--host 0.0.0.0` (cho điện thoại cùng Wi-Fi mở được, chưa có mật khẩu).
 
 ## Nạp ESP32
 
 Theo `firmware/README.md`, dùng ví dụ `csi_recv_router` của Espressif. Bo có hai cổng USB-C: cắm vào cổng ghi UART hoặc COM. Đóng `idf.py monitor` trước khi chạy demo, vì mỗi lúc chỉ một chương trình mở được cổng.
 
-## Telegram
+## Cảnh báo cho app
 
-1. Nhắn cho @BotFather, tạo bot và lấy token.
-2. Tạo file `.env` trong thư mục `safenest`, thêm dòng `TELEGRAM_BOT_TOKEN=...`. File này không được đưa lên git.
-3. Người nhận mở bot và bấm Start.
-4. Chạy lệnh dưới để lấy `TELEGRAM_CHAT_ID`, chép vào `.env`, rồi chạy lại để gửi thử.
+Mỗi lần có bậc 1, bậc 2, hoặc cảnh báo được tắt, demo thêm một mục vào `GET /alerts`. App SafeNest (Khang thiết kế, xem `app/README.md`) đọc từ đó và gửi "Đã kiểm tra" qua `POST /command`. Chi tiết ở [docs/app-api.md](../docs/app-api.md).
 
-```powershell
-.venv\Scripts\python demo\notify.py
-```
-
-Demo chỉ gửi tin khi có `--telegram`.
+Xem thử khi demo đang chạy: http://127.0.0.1:8000/alerts?since=0
 
 ## Kịch bản trình diễn
 
@@ -58,7 +51,7 @@ Demo chỉ gửi tin khi có `--telegram`.
 2. Lau khô sàn, tắt vòi sen và quạt hút, đóng cửa như lúc sẽ trình diễn. Để phòng trống, bấm "Hiệu chuẩn phòng trống", chờ 15 giây.
 3. Một người đi vào. Trang chuyển sang "Có người, đang cử động".
 4. Người đó từ từ nằm xuống nệm hoặc ngồi yên; người trẻ trong đội đóng vai, không ngã thật. Nhà tắm quá hẹp thì diễn ở phòng khác và nói rõ là mô phỏng nhà tắm. Sau 20 giây chuông kêu.
-5. Không bấm gì. Sau 10 giây nữa, Telegram báo người thân.
+5. Không bấm gì. Sau 10 giây nữa, cảnh báo bậc 2 xuất hiện ở `/alerts` để app báo người thân. Chưa có app thì mở trang `/alerts` trên điện thoại.
 6. Làm lại, lần này bấm "Đã kiểm tra" để cho thấy cảnh báo dừng ở bậc 1.
 
 Nếu đi lại mà không vượt đường đỏ, giảm ngưỡng. Nếu phòng trống mà vượt, tăng ngưỡng hoặc hiệu chuẩn lại. Hiệu chuẩn lại mỗi khi xê dịch router, ESP32 hay đồ đạc.

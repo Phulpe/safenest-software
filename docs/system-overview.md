@@ -41,7 +41,7 @@ Door sensor (bathroom, optional) ───────────────�
 | **Bell + flashing light** | Step-1 alert in a shared area of the home. |
 | **4G module** | Backup channel when home internet is down. |
 | **Server** (MQTT + FastAPI) | Receives events and the heartbeat; sends alerts to family. Never receives raw CSI. |
-| **Family channel** (Telegram bot / web push first; Zalo after checking its API) | Alerts with "Correct / False alarm" buttons. |
+| **Family channel** (own SafeNest app, designed by Khang; no third-party messengers) | Alerts with "Correct / False alarm" buttons. |
 | **Simple web dashboard** | View events, feedback, heartbeat. |
 
 ## 4. How detection works

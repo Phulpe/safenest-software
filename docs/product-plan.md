@@ -98,7 +98,7 @@ Task: fill this table with real quotes before setting the kit price.
 ### 3.1 Architecture
 
 ```
-[Sensing node firmware] --CSI features--> [Hub software] --events + heartbeat--> [Cloud] --> [Phone app / Telegram / Zalo / calls]
+[Sensing node firmware] --CSI features--> [Hub software] --events + heartbeat--> [Cloud] --> [SafeNest phone app (own, no third-party messengers)]
                                                |
                                                +--> bell, light, button (in the home)
 ```
@@ -138,7 +138,7 @@ Task: fill this table with real quotes before setting the kit price.
 | MQTT broker + API (FastAPI) | Receive events and heartbeats; device registry |
 | Database | Homes, devices, family members, events, feedback |
 | **Heartbeat watcher** | No heartbeat → "SafeNest lost connection" to family; independent of the hub |
-| **Notification service** | Telegram / Zalo (after checking API conditions) / app push / SMS / automated voice call; retry until someone confirms |
+| **Notification service** | Alerts to the SafeNest app only, no third-party messengers (decision 28/12/2026); retry until someone confirms |
 | Device management | Firmware and model rollout in stages, remote diagnostics |
 | Admin dashboard | Support team view: device health, false-alarm rates |
 | Weekly report (LLM) | Easy-to-read summary; **never** in the emergency path |
@@ -155,7 +155,7 @@ Task: fill this table with real quotes before setting the kit price.
 | Privacy | Exclude zones; what data is kept; delete account |
 | Weekly report | Activity summary |
 
-Build first with Telegram bot + simple web page (pilot), then a cross-platform app (e.g. Flutter or React Native) for the product.
+The team builds its own app; Khang designs it and picks the platform. The hub already offers `GET /alerts` and `POST /command` for it (`docs/app-api.md`). No Telegram, Zalo or other third-party messenger.
 
 ### 3.6 Machine learning workflow
 
@@ -171,7 +171,7 @@ Build first with Telegram bot + simple web page (pilot), then a cross-platform a
 | Stage | When | Output |
 |---|---|---|
 | Data + baseline | now – 13/12/2026 | **Milestone A**: can CSI tell lying still from an empty room? |
-| MVP v0 | → 10/1/2027 | **Milestone B**: hub state machine, bell, Telegram alert, heartbeat, 1 home |
+| MVP v0 | → 10/1/2027 | **Milestone B**: hub state machine, bell, alert in own app, heartbeat, 1 home |
 | Pilot v1 | → 7/2/2027 | **Milestone C**: silent learning, feedback, power-cut stages (basic), 2–3 homes |
 | Competition | → 4/2027 | Stable demo, leave-one-home-out results, power-cut demo |
 | Product beta | 5 – 12/2027 | App, OTA, 4G failover, cloud device management, security review |
@@ -209,7 +209,7 @@ External help to seek during incubation: PCB/enclosure design mentor, mobile app
 | Node chip | ESP32-S3 / ESP32-C6 | EVT |
 | Hub computer | Pi 5 / compute module / smaller board | After measuring model compute needs |
 | 4G module | Cat-1 / Cat-4 | EVT, after power + price check |
-| Family channel | Telegram / Zalo / own app / voice calls | Pilot, after Zalo API check |
+| Family channel | **Decided 28/12/2026: own SafeNest app**, no third-party messengers | Done; app platform chosen by Khang |
 | Node backup power | Small cell in each node / none | EVT |
 
 ## 7. Biggest risks
@@ -230,4 +230,4 @@ External help to seek during incubation: PCB/enclosure design mentor, mobile app
 2. Measure real power of ESP32 node, Pi 5, and (if available) a 4G module with a USB meter.
 3. Run the router vs ESP32-transmitter comparison on the same scenarios.
 4. Start the BOM price table with real quotes.
-5. Hub state machine + bell + Telegram alert + heartbeat → **Milestone B, 10/1**.
+5. Hub state machine + bell + alert in own app + heartbeat → **Milestone B, 10/1**.

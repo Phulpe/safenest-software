@@ -1,64 +1,49 @@
-"""Chuông trên laptop và tin nhắn Telegram.
+"""Chuông trên laptop và hàng đợi cảnh báo cho app SafeNest.
 
-Cấu hình trong file .env ở thư mục gốc của repo (đã có trong .gitignore):
-    TELEGRAM_BOT_TOKEN=...
-    TELEGRAM_CHAT_ID=...
-Chạy trực tiếp để xem chat id và gửi thử:  python demo/notify.py
+Không dùng dịch vụ bên thứ ba (Telegram, Zalo...). App của đội đọc cảnh báo qua
+GET /alerts trên chính máy chạy demo; xem docs/app-api.md.
 """
-import json
-import os
-import pathlib
-import sys
+import datetime as dt
+import itertools
 import threading
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
+from collections import deque
 
-ENV_FILE = pathlib.Path(__file__).resolve().parents[1] / ".env"
-
-
-def load_settings(path=ENV_FILE):
-    values = {}
-    if path.exists():
-        for row in path.read_text(encoding="utf-8-sig").splitlines():
-            if "=" in row and not row.lstrip().startswith("#"):
-                k, v = row.split("=", 1)
-                values[k.strip()] = v.strip().strip("\"'")
-    return tuple(os.environ.get(k) or values.get(k, "")
-                 for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"))
+# Sự kiện của engine được đưa sang app, kèm mức độ để app chọn cách hiển thị.
+ALERT_KINDS = {
+    "alert_l1": "canh_bao",       # bậc 1: chuông trong nhà
+    "alert_l2": "khan_cap",       # bậc 2: không ai phản hồi, báo người thân
+    "resolved_by_motion": "da_xu_ly",
+    "resolved_empty": "da_xu_ly",
+    "ack_confirmed": "da_xu_ly",
+    "ack_false_alarm": "da_xu_ly",
+}
 
 
-def call(token, method, **params):
-    """Gọi Bot API. Lỗi trả về không kèm URL, vì URL chứa token."""
-    data = urllib.parse.urlencode(params).encode()
-    try:
-        with urllib.request.urlopen(
-                f"https://api.telegram.org/bot{token}/{method}", data=data, timeout=8) as r:
-            return json.load(r)["result"]
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"Telegram trả lỗi HTTP {e.code}") from None
-    except (OSError, ValueError):
-        raise RuntimeError("không kết nối được Telegram") from None
+class AlertFeed:
+    """Giữ các cảnh báo gần nhất, mỗi cái có id tăng dần để app hỏi phần mới."""
 
+    def __init__(self, maxlen=200):
+        self.items = deque(maxlen=maxlen)
+        self._ids = itertools.count(1)
+        self.last_id = 0
 
-class Telegram:
-    def __init__(self, token, chat_id):
-        self.token, self.chat_id = token, chat_id
+    def add(self, event, text, area, source):
+        self.last_id = next(self._ids)
+        self.items.append({
+            "id": self.last_id,
+            "time": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "event": event,
+            "severity": ALERT_KINDS[event],
+            "area": area,
+            "source": source,
+            "simulated": source != "live",
+            "text": text,
+        })
+        return self.last_id
 
-    def send(self, text, on_done, tries=3):
-        """Gửi ở luồng riêng để không chặn việc theo dõi. on_done(lỗi hoặc None)."""
-        def work():
-            for i in range(tries):
-                try:
-                    call(self.token, "sendMessage", chat_id=self.chat_id, text=text)
-                    return on_done(None)
-                except RuntimeError as e:
-                    error = str(e)
-                    if i < tries - 1:
-                        time.sleep(2)
-            on_done(error)
-        threading.Thread(target=work, daemon=True).start()
+    def since(self, after_id=0):
+        return [a for a in self.items if a["id"] > after_id]
 
 
 class Bell:
@@ -86,29 +71,3 @@ class Bell:
             else:
                 print("\a", end="", flush=True)
                 time.sleep(0.6)
-
-
-def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    token, chat_id = load_settings()
-    if not token:
-        sys.exit(f"Chưa có TELEGRAM_BOT_TOKEN trong {ENV_FILE}")
-    try:
-        if not chat_id:
-            chats = {u["message"]["chat"]["id"]: u["message"]["chat"].get("first_name", "")
-                     for u in call(token, "getUpdates") if "message" in u}
-            if not chats:
-                sys.exit("Chưa thấy ai nhắn cho bot. Mở bot, bấm Start, rồi chạy lại.")
-            for cid, name in chats.items():
-                print(f"TELEGRAM_CHAT_ID={cid}   ({name})")
-            print("Chép dòng của người nhận vào .env rồi chạy lại để gửi thử.")
-            return
-        call(token, "sendMessage", chat_id=chat_id, text="SafeNest: tin nhắn thử.")
-        print("Đã gửi tin thử.")
-    except RuntimeError as e:
-        sys.exit(f"Lỗi: {e}")
-
-
-if __name__ == "__main__":
-    main()

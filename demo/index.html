@@ -151,7 +151,7 @@ async function refresh() {
   for (const [key, now] of [["zone", s.zone], ["time", s.time_mode]])
     document.querySelectorAll(`[data-${key}]`).forEach(b => {
       b.setAttribute("aria-pressed", b.dataset[key] === now); b.disabled = !s.can_switch; });
-  $("meta").textContent = `${s.source_status} · ${s.rate} gói/giây · RSSI ${s.rssi ?? "–"} dBm · Telegram ${s.telegram ? "bật" : "tắt"}`;
+  $("meta").textContent = `${s.source_status} · ${s.rate} gói/giây · RSSI ${s.rssi ?? "–"} dBm · cảnh báo cho app: ${s.last_alert_id}`;
   $("breath").textContent = "Dao động giống nhịp thở (thử nghiệm, không dùng để cảnh báo): " +
     (s.breath === null ? "chưa đủ dữ liệu, cần khoảng 20 giây không cử động"
       : s.breath ? `có, khoảng ${s.breath_rate} lần/phút` : "không thấy. Không có nghĩa là phòng trống");
