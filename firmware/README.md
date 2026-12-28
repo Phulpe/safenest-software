@@ -1,6 +1,8 @@
 # Firmware thu CSI
 
-Có hai cách làm firmware. Đội chưa chốt sẽ dùng cách nào.
+> Firmware của đội do Khang viết, ở [safenest-firmware](https://github.com/Vuduykhang2306/safenest-firmware). Trang này chỉ hướng dẫn thu **CSI thô** bằng ví dụ của Espressif, dùng cho `demo/`, `tools/` và `ml/` trong repo này.
+
+Có hai cách thu CSI thô.
 
 ## Cách A: Arduino IDE (máy `D:\P-Inno2027`, cài 28/12/2026)
 

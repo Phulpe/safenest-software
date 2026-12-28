@@ -10,12 +10,19 @@ Ba nhóm có chung một vấn đề: gặp chuyện khi ở nhà một mình m�
 
 Đội mở rộng từ người lớn tuổi sang ba nhóm ngày 28/12/2026 (xem `quyet-dinh.md`). Đội đang khảo sát để biết nhóm nào cần nhất. Slide và một số tài liệu viết trước ngày này chỉ nói về người lớn tuổi.
 
-Đội C0mT4m367AI: Khang phụ trách IoT, hệ thống nhúng và app; Phúc phụ trách nghiên cứu, phân tích số đo và kinh doanh.
+## Hai repo của đội C0mT4m367AI
+| Repo | Người phụ trách | Nội dung |
+|---|---|---|
+| Repo này | Phúc | Nghiên cứu y sinh và model, phần mềm demo và phân tích, bảng so sánh, nhật ký quyết định |
+| [safenest-firmware](https://github.com/Vuduykhang2306/safenest-firmware) | Khang | Firmware ESP32-S3 đo cử động bằng sóng Wi-Fi |
+
+Bản vẽ hệ thống trong `so-do/` là của chung cả đội.
 
 ## Tình trạng (28/12/2026)
 | Phần | Tình trạng |
 |---|---|
-| Mạch ESP32-S3 thu sóng Wi-Fi, thấy cử động | Đã chạy trên mạch thật. Bản ghi và số đo chưa có trong repo |
+| Mạch ESP32-S3 thu sóng Wi-Fi, thấy cử động | Đã chạy trên mạch thật, code ở [repo firmware](https://github.com/Vuduykhang2306/safenest-firmware). Bản ghi và số đo chưa có trong repo này |
+| Nối firmware của Khang với phần mềm demo | Chưa làm. Firmware gửi mức cử động đã tính sẵn, còn demo đang đọc CSI thô |
 | Đếm thời gian nằm im, chuông, cảnh báo hai bậc | Đã có code trong `demo/` và `hub/`, mới thử bằng dữ liệu mô phỏng |
 | Phân biệt nằm yên với phòng trống | Chưa làm được, dự kiến thêm cảm biến cửa |
 | Học thói quen từng nhà, app Android | Mới có thiết kế, chưa có code |
@@ -26,7 +33,7 @@ Repo này là bản dành cho ban tổ chức. Lịch sử commit giữ nguyên 
 ## Cấu trúc
 | Thư mục | Nội dung |
 |---|---|
-| `firmware/` | Hướng dẫn flash ESP32 thu CSI (dùng ví dụ esp-csi của Espressif) |
+| `firmware/` | Hướng dẫn nạp ví dụ esp-csi của Espressif để thu CSI thô cho demo và phân tích. Firmware của đội ở [repo của Khang](https://github.com/Vuduykhang2306/safenest-firmware) |
 | `tools/` | `csi_logger.py`: ghi CSI từ cổng serial ra file, kèm nhãn và mốc thời gian |
 | `ml/` | `baseline.py`: đặc trưng cử động hoặc nhịp thở, đánh giá chia theo ngày. `breathing.py`: dò dao động giống nhịp thở |
 | `hub/` | `state_machine.py`: máy trạng thái "có người → nằm yên → cảnh báo nấc thang" |
