@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>SafeNest: so sánh với ba sản phẩm gần nhất</title>
+<style>
+@page { size: A4 landscape; margin: 10mm; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.35 "Segoe UI", Arial, sans-serif; color: #1c2430; background: #fff; margin: 0 auto; max-width: 277mm; }
+h1 { font-size: 17pt; margin: 0 0 4px; }
+.diff { margin: 0 0 8px; font-size: 11.5pt; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { border: 1px solid #b9c2cc; padding: 5px 7px; text-align: left; vertical-align: top; }
+thead th { background: #eef2f5; }
+col.k { width: 15%; }
+tbody th { font-weight: 600; background: #f8fafb; }
+.sn { background: #e6f4ef; }
+tr.key td, tr.key th { border-top: 2px solid #167a5b; border-bottom: 2px solid #167a5b; }
+a { color: #0b5cad; }
+.src { font-size: 9pt; }
+.src a { overflow-wrap: anywhere; }
+.note { margin: 8px 0 0; font-size: 9.5pt; }
+</style>
+</head>
+<body>
+<h1>SafeNest khác gì ba sản phẩm gần nhất?</h1>
+<p class="diff"><b>Điểm khác:</b> không ai phải đeo hay bấm gì; khi người trong phòng <b>nằm im quá lâu</b>, chuông <b>trong nhà</b> kêu trước, không ai phản hồi thì mới báo người thân ở xa.</p>
+<table>
+<colgroup><col class="k"><col><col><col><col></colgroup>
+<thead><tr>
+<th></th><th class="sn">SafeNest (bản mẫu)</th><th>Zoe Fall (Zoe Care, Pháp)</th><th>Aqara FP2</th><th>Apple Watch SE 3</th>
+</tr></thead>
+<tbody>
+<tr><th>Đo bằng gì</th><td class="sn">Sóng Wi-Fi, ESP32-S3</td><td>Sóng Wi-Fi, ổ cắm thông minh [1]</td><td>Radar mmWave [3]</td><td>Đồng hồ đeo tay [5]</td></tr>
+<tr><th>Người già phải đeo?</th><td class="sn">Không</td><td>Không [1]</td><td>Không</td><td><b>Có</b>, phải đang đeo mới phát hiện [5]</td></tr>
+<tr><th>Điều gì làm máy báo</th><td class="sn"><b>Nằm im quá thời gian đặt trước</b>, kể cả khi gục từ từ</td><td>Nghi có cú ngã [2]</td><td>Có người ngã. Phải gắn trần; khi bật chế độ này, hầu hết tính năng khác tắt [3]</td><td>Cú <b>ngã mạnh</b>, sau đó bất động khoảng 1 phút [5]</td></tr>
+<tr class="key"><th>Khi báo thì làm gì</th><td class="sn"><b>Chuông trong nhà trước</b>. Không ai bấm "Đã kiểm tra" thì mới báo người ở xa</td><td>Gửi <b>ngay</b> tới điện thoại người chăm sóc [1]. Không thấy nêu bước báo trong nhà trước</td><td>Báo qua app ngay khi có người ngã [3]. Không thấy nêu bước báo trong nhà trước</td><td>Đồng hồ kêu, đếm ngược 30 giây, rồi gọi cấp cứu và báo người thân [5]</td></tr>
+<tr><th>Mua ở Việt Nam, giá</th><td class="sn">Chưa bán</td><td>Không thấy nêu giá Việt Nam. Dự kiến ở Mỹ khoảng 20–30 USD/tháng (tin 1/2024) [1]</td><td>1.590.000 đ [4]</td><td>Từ 6.999.000 đ [6]</td></tr>
+<tr><th>Họ hơn SafeNest ở đâu</th><td class="sn">Chưa có số đo độ chính xác. Chưa phân biệt được nằm im với phòng đã trống</td><td>Đã thử ở cơ sở chăm sóc; hãng công bố độ nhạy trên 90% trong thử nghiệm [2]</td><td>Đã bán rộng rãi, chống nước IPX5 [7]</td><td>Tự gọi cấp cứu; theo người ra ngoài nhà</td></tr>
+</tbody>
+</table>
+<p class="note"><b>Cách đọc:</b> "Không thấy nêu" nghĩa là các trang đội đã đọc không nói tới, không khẳng định sản phẩm chắc chắn không có. Cột SafeNest mô tả cách bản mẫu hoạt động, với thời gian chờ rút ngắn khi trình diễn. Hiện cảnh báo mới tới được điện thoại cùng mạng Wi-Fi; gửi ra ngoài nhà là bước tiếp theo.</p>
+<p class="src"><b>Nguồn</b> (đọc ngày 28/12/2026):
+[1] <a href="https://techcrunch.com/2024/01/10/zoe-care-zoe-fall">techcrunch.com/2024/01/10/zoe-care-zoe-fall</a> ·
+[2] <a href="https://zoe.care/en/solutions/zoefall">zoe.care/en/solutions/zoefall</a> ·
+[3] <a href="https://www.aqara.cn/us/product/presence-sensor-fp2/">aqara.cn/us/product/presence-sensor-fp2</a> ·
+[4] <a href="https://didongviet.vn/thiet-bi-cong-nghe/cam-bien-hien-dien-aqara-fp2-ps-s02d.html">didongviet.vn/thiet-bi-cong-nghe/cam-bien-hien-dien-aqara-fp2-ps-s02d.html</a> ·
+[5] <a href="https://support.apple.com/en-vn/HT208944">support.apple.com/en-vn/HT208944</a> ·
+[6] <a href="https://www.apple.com/vn/shop/buy-watch/apple-watch-se">apple.com/vn/shop/buy-watch/apple-watch-se</a> ·
+[7] <a href="https://www.reviewed.com/smarthome/content/aqara-fp2-presence-sensor-review">reviewed.com/smarthome/content/aqara-fp2-presence-sensor-review</a></p>
+</body>
+</html>
