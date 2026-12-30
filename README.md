@@ -18,6 +18,9 @@ Ba nhóm có chung một vấn đề: gặp chuyện khi ở nhà một mình m�
 
 Bản vẽ hệ thống trong `so-do/` là của chung cả đội.
 
+## Cách bố trí
+Hai router chạy song song. Router nhà cho cả nhà lên mạng như bình thường. Một router cũ chỉ phát sóng đo cho mạch ESP32-S3. Đội chọn cách này ngày 30/12/2026, chưa đo so sánh với cách dùng chung router nhà. Xem `docs/hai-router.md`.
+
 ## Tình trạng (28/12/2026)
 | Phần | Tình trạng |
 |---|---|

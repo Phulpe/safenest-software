@@ -1,7 +1,7 @@
 flowchart TB
     subgraph capture["① Capture · built now"]
         direction LR
-        router["📶 Home Wi-Fi router<br/><small>fixed model & channel</small>"]
+        router["📶 Old router, sensing only<br/><small>fixed model & channel</small>"]
         node["📡 ESP32-S3 receiver<br/><small>esp-csi csi_recv_router</small>"]
         logger["📝 CSI logger<br/><small>tools/csi_logger.py</small>"]
         raw[("🗂️ Raw CSI files<br/><small>data/raw/*.csv</small>")]

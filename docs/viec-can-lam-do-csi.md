@@ -9,7 +9,7 @@ Mục tiêu theo thứ tự:
 Số phút và số lần dưới đây là đề xuất để bắt đầu, chưa phải con số đã chứng minh là đủ.
 
 ## Bước 1. Chuẩn bị
-- [ ] Đủ đồ: 1 mạch ESP32-S3, router Wi-Fi riêng để thử, cáp USB **truyền được dữ liệu**, laptop, nệm, thước dây. Router phát, ESP32 thu, nên chỉ cần 1 mạch cho mỗi vị trí đo.
+- [ ] Đủ đồ: 1 mạch ESP32-S3, router cũ dùng riêng làm nguồn sóng đo (cấu hình theo `hai-router.md`), cáp USB **truyền được dữ liệu**, laptop, nệm, thước dây. Router phát, ESP32 thu, nên chỉ cần 1 mạch cho mỗi vị trí đo.
 - [ ] Chốt firmware: Arduino hay ESP-IDF (`firmware/README.md`). Cách ít việc nhất là nạp nguyên ví dụ `csi_recv_router` của Espressif trên laptop cũ, vì máy đó đã cài ESP-IDF. Đi đường Arduino thì phải tự viết sketch thu CSI.
 - [ ] Cố định kênh Wi-Fi của router. Không đổi cấu hình router giữa các buổi.
 - [ ] Đặt router và mạch sao cho đường sóng đi chéo qua chỗ dễ ngã. Chụp ảnh, đo khoảng cách và độ cao, đánh dấu băng keo để lần sau đặt lại đúng chỗ.

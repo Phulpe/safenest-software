@@ -15,15 +15,16 @@ SafeNest's value is calling someone when an older person lies still abnormally. 
 ## 2. How the system works (normal power)
 
 ```
-Home router ──Wi-Fi signal──► ESP32 node (bedroom)  ─┐
+Old router ───Wi-Fi signal──► ESP32 node (bedroom)  ─┐
  (signal source               ESP32 node (bathroom) ─┤──► Hub (Raspberry Pi) ──► Bell in the home
-  + internet)                                         │         │
+  only)                                               │         │
                                                       │         └──► Internet / 4G ──► Server ──► Children's phones
 ```
 
 | Part | Role |
 |---|---|
-| **Home router** | Sends Wi-Fi signals through the house (the "light" the sensors measure). Also provides internet. **Decision: the router stays in the system.** |
+| **Old router (sensing router)** | Sends the Wi-Fi signals the sensors measure (the "light"). **Decision 30/12/2026: a separate old router does this job**, see `hai-router.md`. |
+| **Home router** | Normal family internet. Not used for sensing, so it needs no battery for sensing to continue. |
 | **ESP32 nodes** (2 in MVP) | Listen to the router's signal and measure how a person's body changes it (CSI). No camera, no microphone. |
 | **Hub** (Raspberry Pi or laptop in MVP) | Runs the detection model, learns each home's routine, decides when to alert. |
 | **Bell / light** | Step-1 alert inside the home. |
@@ -46,7 +47,7 @@ Home router ──Wi-Fi signal──► ESP32 node (bedroom)  ─┐
 | ESP32-S3 node, Wi-Fi always listening | about 0.5 W per node | Chip about 63–91 mA at 3.3 V (third-party figures); board losses added. Check Espressif datasheet. |
 | Raspberry Pi 5 hub | about 2–3.5 W idle (Raspberry Pi's paper: 4–5 W) | Measured figures vary by power supply and setup. |
 | 4G module | **unknown**, budget about 1–2 W average | Has short current peaks; supply must handle them. Must measure. |
-| Home router | about 9–10 W | Typical figure; check the router's adapter label. |
+| Sensing router (old router) | about 9–10 W | Typical figure; check the router's adapter label. |
 | Bell | short bursts only | Negligible on average. |
 | **Whole system** | **about 13–17 W** | Router is about 2/3 of the total. |
 
@@ -71,7 +72,9 @@ Home router ──Wi-Fi signal──► ESP32 node (bedroom)  ─┐
 5. Shutdown: "SafeNest is off."
 6. Power back: "Full protection restored."
 
-## 6. Battery sizing (router kept as signal source)
+In sections 4 to 9, "router" means the sensing router unless stated otherwise.
+
+## 6. Battery sizing (sensing router as signal source)
 
 Energy needed for the 10-hour plan:
 
@@ -101,13 +104,13 @@ When battery A runs out, the router stops, sensing ends on its own, and the hub 
 4. **No gap at switchover.** Many power banks cut output for a moment when wall power drops while charging, which reboots the hub. Use a real UPS board or a power bank with tested pass-through.
 5. **Raspberry Pi 5 needs up to 5 A at 5 V.** Check the battery's rated output.
 6. **Safety in an older person's home:** use protected cells or LiFePO4; no bare cells; send a low-battery warning.
-7. **Alerts during a cut go through 4G**, because the home internet is off (unless the router and modem are on battery A).
+7. **Alerts during a cut go through 4G**, because the home internet is off (unless the home router and modem also have a battery). The current firmware sends through the home internet; 4G is not built yet.
 
 ## 8. Option under consideration: ESP32 transmitter
 
 **Not decided.** Recorded so the team can rethink it.
 
-- An **ESP32 transmitter** is one extra ESP32 board whose only job is to send signals for the nodes to measure. It would replace the router **as the signal source only**; the router would stay for internet.
+- An **ESP32 transmitter** is one extra ESP32 board whose only job is to send signals for the nodes to measure. It would replace the old router; the home router would stay for internet.
 - Espressif's official **esp-csi** project supports this: `examples/get-started/csi_send` (sender) and `csi_recv` (receivers). The sender broadcasts ESP-NOW packets at 100 per second on channel 11 by default; one sender serves several receivers. ESP32-S3 is supported; ESP32-C6/C5 are recommended for better radio. Use external antennas; keep devices more than 1 m apart.
 - Draw is about 0.5 W (estimate) instead of about 10 W, so the 10-hour plan would need only about 25,000–30,000 mAh.
 - **Catch:** it should be used **all the time**, not only during a cut. Switching transmitter changes the signal pattern, so the learned routine would no longer match exactly when the family relies on it.

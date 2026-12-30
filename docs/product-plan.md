@@ -15,7 +15,8 @@ A family buys a **SafeNest kit**, installs it in about 30 minutes with a phone a
 | **SafeNest Hub** | 1 | Brain at home: detection, routine learning, alerts; built-in bell, light, "Checked" button, backup battery, 4G |
 | **Sensing nodes** | 2–4 | Small plug-in units, one per key area (bedroom, bathroom side, living room) |
 | **Bathroom door sensor** | 0–1 | Optional, independent confirmation |
-| **Router backup (12 V mini UPS)** | 1 | Keeps the home router, the signal source, alive during power cuts |
+| **Sensing router** | 1 | The family's old router, or one bought for the kit. Only sends the signal the nodes measure; the home router keeps doing normal internet (`hai-router.md`) |
+| **Router backup (12 V mini UPS)** | 1 | Keeps the sensing router, the signal source, alive during power cuts |
 | **Phone app** | — | Setup, alerts, "Correct / False alarm", family members, weekly report |
 | **Cloud service** | — | Heartbeat watch, alert delivery, updates (monthly subscription) |
 
@@ -59,7 +60,7 @@ A family buys a **SafeNest kit**, installs it in about 30 minutes with a phone a
 
 ### 2.3 Router backup
 
-Off-the-shelf **12 V mini DC UPS** (common product) sized for about 6 h of router power (about 20,000–23,000 mAh, estimate). Sold in the kit or recommended. **Open decision:** keep router as signal source (current decision) or add an ESP32 transmitter (section 6).
+Off-the-shelf **12 V mini DC UPS** (common product) sized for about 6 h of router power (about 20,000–23,000 mAh, estimate). Sold in the kit or recommended. **Decision 30/12/2026:** a separate old router is the signal source. An ESP32 transmitter stays as the fallback (section 6).
 
 ### 2.4 Hardware stages
 
@@ -205,7 +206,7 @@ External help to seek during incubation: PCB/enclosure design mentor, mobile app
 | Decision | Options | When to decide |
 |---|---|---|
 | Can CSI do the job? | Continue / add door sensor or small radar | **Milestone A, 13/12/2026** |
-| Signal source | Home router (current) / dedicated ESP32 transmitter (lower power, same in every home) | After router-vs-ESP32 comparison test |
+| Signal source | Separate old router (current, 30/12/2026) / dedicated ESP32 transmitter (lower power, same in every home) | After router-vs-ESP32 comparison test |
 | Node chip | ESP32-S3 / ESP32-C6 | EVT |
 | Hub computer | Pi 5 / compute module / smaller board | After measuring model compute needs |
 | 4G module | Cat-1 / Cat-4 | EVT, after power + price check |
@@ -217,7 +218,7 @@ External help to seek during incubation: PCB/enclosure design mentor, mobile app
 | Risk | Why it matters | Response |
 |---|---|---|
 | CSI can't reliably tell lying still from empty room | Core idea fails | Milestone A; fallback sensors |
-| **Router differs in every home** | Kept router = different signal source, position and model in each home; accuracy may vary | Silent learning, placement guide, keep ESP32-transmitter option open |
+| **Old router differs in every home** | Different signal source, position and model in each home; accuracy may vary | List of tested models, silent learning, placement guide, keep ESP32-transmitter option open |
 | Too many false alarms | Families switch it off | Routine-based thresholds, escalation, feedback |
 | Several people / pets at home | Confuses detection | Pilot in such homes; alert only on older person's zones/times |
 | Certification and battery safety | Can't sell legally | Pre-certified modules; start early in DVT |

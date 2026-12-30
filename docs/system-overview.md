@@ -26,7 +26,7 @@ Why current solutions fall short:
 ## 3. The parts
 
 ```
-Home router ──Wi-Fi signal──► ESP32 node (bedroom)  ─┐
+Old router ───Wi-Fi signal──► ESP32 node (bedroom)  ─┐
                               ESP32 node (bathroom) ─┼──► Hub at home ──► Bell + flashing light
 Door sensor (bathroom, optional) ────────────────────┘        │
                                                               └──► Internet / 4G ──► Server ──► Children's phones
@@ -34,7 +34,8 @@ Door sensor (bathroom, optional) ───────────────�
 
 | Part | What it does |
 |---|---|
-| **Home router** | Sends Wi-Fi signals through the house (the signal the sensors measure) and provides internet. Stays in the system. |
+| **Home router** | Normal internet for the family. Not used for sensing. |
+| **Old router (sensing router)** | A spare router whose only job is to send the signal the ESP32 nodes measure. Cabled to the home router so alerts can reach the internet. Decided 30/12/2026, not yet measured; see `hai-router.md`. |
 | **ESP32 nodes** (2 in MVP; ESP32-S3 with antenna) | Listen to the Wi-Fi signal and measure how a body changes it (CSI). Signal passes through walls. No images, no sound. |
 | **Bathroom door sensor** (optional) | Cheap, independent confirmation that someone went into the bathroom. |
 | **Hub** (laptop, later Raspberry Pi) | Runs detection on site, learns the home's routine, decides when to alert, drives the bell. |
@@ -89,7 +90,7 @@ All power and battery figures in this section are **estimates**, not measurement
 
 | Part | Power |
 |---|---|
-| Router | about 10 W (the biggest user) |
+| Sensing router (old router) | about 10 W (the biggest user) |
 | Hub (Raspberry Pi 5) | about 2–3.5 W |
 | 4G module | unknown, budget about 1–2 W |
 | Each ESP32 node | about 0.5 W |
@@ -109,11 +110,11 @@ Battery maths: `Wh = mAh ÷ 1000 × 3.7`; `hours ≈ Wh × 0.7–0.8 ÷ watts`. 
 | **about 10 h** | Shutdown | — | "SafeNest is off. Please check on Grandma." |
 | **Power returns** | Recover | Everything; battery recharges | "Power is back, full protection restored." |
 
-**Batteries (router kept as the signal source):** the plan needs about 32,000–47,000 mAh in total, split in two:
+**Batteries (sensing router as the signal source; the home router is not needed for sensing):** the plan needs about 32,000–47,000 mAh in total, split in two:
 
 | Battery | Powers | Size (estimate) |
 |---|---|---|
-| A. 12 V mini DC UPS | Router, about 6 h | about 20,000–23,000 mAh |
+| A. 12 V mini DC UPS | Sensing router, about 6 h | about 20,000–23,000 mAh |
 | B. 5 V UPS with true pass-through | Hub + 4G + nodes, full 10 h | about 13,000–24,000 mAh |
 
 When battery A runs out, the router stops, sensing ends by itself, and the hub moves to alerts-only and tells the children.
@@ -129,7 +130,7 @@ When battery A runs out, the router stops, sensing ends by itself, and the hub m
 6. Use protected cells or LiFePO4 in an older person's home.
 7. During a cut, alerts go through 4G because home internet is off.
 
-**Option under consideration (not decided): ESP32 transmitter.** One extra ESP32 board sends the signal the nodes measure, in place of the router as the signal source only; the router stays for internet. It would draw about 0.5 W instead of about 10 W, so the 10-hour plan would need only about 25,000–30,000 mAh. Espressif's esp-csi supports this (`csi_send` / `csi_recv`). It would have to be used all the time, since switching signal source changes the learned pattern, and it still needs a comparison test against the router.
+**Option under consideration (not decided): ESP32 transmitter.** One extra ESP32 board sends the signal the nodes measure, in place of the old router; the home router stays for internet. It would draw about 0.5 W instead of about 10 W, so the 10-hour plan would need only about 25,000–30,000 mAh. Espressif's esp-csi supports this (`csi_send` / `csi_recv`). It would have to be used all the time, since switching signal source changes the learned pattern, and it still needs a comparison test against the router.
 
 **Bench test to confirm:** USB meters on every part (especially 4G); unplug mains and check there is no reboot and the alert arrives; time each stage; check the server alerts when the hub goes silent.
 
@@ -176,4 +177,4 @@ Key measurements: detection rate in drills, **false alarms per home per week** (
 ## 13. Note on older documents
 
 - Interview answer A7 in `phong-van-vong-2.md` was updated on 7/12/2026 to the staged battery plan.
-- Registration item (6b) in `ho-so-dang-ky-vong-1.md` (already submitted) still says the hub "broadcasts its own Wi-Fi in place of the router" during a power cut. If asked: "We've since refined the design: the router stays on its own battery, so the sensing doesn't change during an outage."
+- Registration item (6b) in `ho-so-dang-ky-vong-1.md` (already submitted) still says the hub "broadcasts its own Wi-Fi in place of the router" during a power cut. If asked: "We've since refined the design: a separate old router sends the sensing signal and has its own battery, so the sensing doesn't change during an outage."
